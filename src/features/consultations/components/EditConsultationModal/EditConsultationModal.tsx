@@ -3,7 +3,6 @@
 import { CalendarDate, Time } from "@internationalized/date";
 import { useEffect, useMemo, useState } from "react";
 import { Form } from "react-aria-components";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/Button/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog/ConfirmDialog";
@@ -16,7 +15,10 @@ import { TimeField } from "@/components/ui/TimeField/TimeField";
 import type { ClientEditData } from "@/features/clients/queries";
 import { updateConsultationWithClientAction } from "@/features/consultations/actions";
 import type { ConsultationEditData } from "@/features/consultations/queries";
-import { ConsultationWithClientUpdatePayloadSchema } from "@/features/consultations/schemas";
+import {
+  ConsultationWithClientUpdatePayloadSchema,
+  type ConsultationWithClientUpdatePayloadInput,
+} from "@/features/consultations/schemas";
 import { getActiveUsersAction } from "@/features/users/actions";
 import { UserChips } from "@/features/users/components/UserChips/UserChips";
 import { UserSelect } from "@/features/users/components/UserSelect/UserSelect";
@@ -132,9 +134,7 @@ export function EditConsultationModal({
     };
   }, [isOpen]);
 
-  const { isPending, submitForm } = useModalForm<
-    z.input<typeof ConsultationWithClientUpdatePayloadSchema>
-  >({
+  const { isPending, submitForm } = useModalForm<ConsultationWithClientUpdatePayloadInput>({
     submit: updateConsultationWithClientAction,
     onOpenChange,
     onSuccess,

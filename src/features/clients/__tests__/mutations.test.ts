@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { TransactionClient } from "@/lib/infra/prisma";
 
 import { createEmbeddedClient, updateEmbeddedClient } from "../mutations";
-import type { EmbeddedClientData } from "../schemas";
+import type { ClientData } from "../schemas";
 
 function setupTx() {
   const tx = {
@@ -19,7 +19,7 @@ function mockTxClient(tx: TransactionClient) {
   };
 }
 
-const clientData: EmbeddedClientData = {
+const clientData: ClientData = {
   name: "Alice Client",
   phone_number: "09170000001",
 };

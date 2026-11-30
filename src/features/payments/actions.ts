@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { z } from "zod";
 
 import { logAudit } from "@/features/audit/mutations";
 import { getCaseAccessContext } from "@/features/cases/queries";
@@ -32,6 +31,10 @@ import {
   PaymentIdSchema,
   PaymentListQuerySchema,
   PaymentUpdatePayloadSchema,
+  type PaymentCreatePayloadInput,
+  type PaymentIdInput,
+  type PaymentListQueryInput,
+  type PaymentUpdatePayloadInput,
 } from "./schemas";
 
 export async function getPaymentRowByIdAction(paymentId: string): Promise<PaymentRow | null> {
@@ -45,9 +48,7 @@ export async function getPaymentRowByIdAction(paymentId: string): Promise<Paymen
   return getPaymentRowById(parsed.data.paymentId);
 }
 
-export async function getPaymentsPaginatedAction(
-  params: z.input<typeof PaymentListQuerySchema>,
-): Promise<{
+export async function getPaymentsPaginatedAction(params: PaymentListQueryInput): Promise<{
   rows: PaymentRow[];
   nextCursor: string | null;
 }> {
@@ -62,7 +63,7 @@ export async function getPaymentsPaginatedAction(
 }
 
 export async function createPaymentAction(
-  payload: z.input<typeof PaymentCreatePayloadSchema>,
+  payload: PaymentCreatePayloadInput,
 ): Promise<ActionDataResponse<{ id: string }>> {
   try {
     const session = await requirePermission("payment.create");
@@ -121,7 +122,7 @@ export async function createPaymentAction(
 }
 
 export async function updatePaymentAction(
-  payload: z.input<typeof PaymentUpdatePayloadSchema>,
+  payload: PaymentUpdatePayloadInput,
 ): Promise<ActionStatusResponse> {
   try {
     const session = await requirePermission("payment.update");
@@ -175,9 +176,7 @@ export async function updatePaymentAction(
   }
 }
 
-export async function deletePaymentAction(
-  payload: z.input<typeof PaymentIdSchema>,
-): Promise<ActionStatusResponse> {
+export async function deletePaymentAction(payload: PaymentIdInput): Promise<ActionStatusResponse> {
   try {
     const session = await requirePermission("payment.delete");
 

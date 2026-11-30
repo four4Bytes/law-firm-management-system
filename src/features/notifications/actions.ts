@@ -1,11 +1,9 @@
 "use server";
 
-import { z } from "zod";
-
 import { actionInvalid, type ActionStatusResponse } from "@/lib/security/action-response";
 import { requireAuth } from "@/lib/security/auth-guards";
 import { toActionResponse } from "@/lib/security/errors";
-import { PageQuerySchema } from "@/lib/validation/schemas";
+import { PageQuerySchema, type PageQueryInput } from "@/lib/validation/schemas";
 
 import { markAllNotificationsRead, markNotificationRead } from "./mutations";
 import {
@@ -14,11 +12,14 @@ import {
   getUnreadNotifications,
   type NotificationRow,
 } from "./queries";
-import { NotificationMarkReadSchema, UnreadNotificationsSchema } from "./schemas";
+import {
+  NotificationMarkReadSchema,
+  UnreadNotificationsSchema,
+  type NotificationMarkReadPayloadInput,
+  type UnreadNotificationsPayloadInput,
+} from "./schemas";
 
-export async function getNotificationsPaginatedAction(
-  params: z.input<typeof PageQuerySchema>,
-): Promise<{
+export async function getNotificationsPaginatedAction(params: PageQueryInput): Promise<{
   rows: NotificationRow[];
   nextCursor: string | null;
 }> {
@@ -38,7 +39,7 @@ export async function getUnreadNotificationCountAction(): Promise<number> {
 }
 
 export async function getUnreadNotificationsAction(
-  params: z.input<typeof UnreadNotificationsSchema> = {},
+  params: UnreadNotificationsPayloadInput = {},
 ): Promise<NotificationRow[]> {
   const session = await requireAuth();
 
@@ -51,7 +52,7 @@ export async function getUnreadNotificationsAction(
 }
 
 export async function markNotificationReadAction(
-  payload: z.input<typeof NotificationMarkReadSchema>,
+  payload: NotificationMarkReadPayloadInput,
 ): Promise<ActionStatusResponse> {
   const session = await requireAuth();
 

@@ -1,7 +1,5 @@
 "use server";
 
-import { z } from "zod";
-
 import { getCaseAccessContext } from "@/features/cases/queries";
 import { getConsultationAccessContext } from "@/features/consultations/queries";
 import { requireAuth, requirePermission } from "@/lib/security/auth-guards";
@@ -9,10 +7,15 @@ import { ForbiddenError } from "@/lib/security/errors";
 import { can } from "@/lib/security/rbac";
 
 import { AuditLogRow, getAuditLogPaginated, getEntityActivityLogPaginated } from "./queries";
-import { AuditLogListQuerySchema, EntityActivityLogListQuerySchema } from "./schemas";
+import {
+  AuditLogListQuerySchema,
+  EntityActivityLogListQuerySchema,
+  type AuditLogListQueryPayloadInput,
+  type EntityActivityLogListQueryPayloadInput,
+} from "./schemas";
 
 export async function getAuditLogAction(
-  params: z.input<typeof AuditLogListQuerySchema>,
+  params: AuditLogListQueryPayloadInput,
 ): Promise<{ rows: AuditLogRow[]; nextCursor: string | null }> {
   await requirePermission("activity.read");
 
@@ -23,7 +26,7 @@ export async function getAuditLogAction(
 }
 
 export async function getEntityActivityLogAction(
-  params: z.input<typeof EntityActivityLogListQuerySchema>,
+  params: EntityActivityLogListQueryPayloadInput,
 ): Promise<{ rows: AuditLogRow[]; nextCursor: string | null }> {
   const session = await requireAuth();
 

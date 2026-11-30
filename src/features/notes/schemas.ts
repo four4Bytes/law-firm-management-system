@@ -43,3 +43,21 @@ export const ConsultationNotesListQuerySchema = z.object({
   cursor: z.uuid().optional(),
   pageSize: z.coerce.number().int().min(1).max(100).optional().default(20),
 });
+
+export type NoteCreatePayload = z.infer<typeof NoteCreatePayloadSchema>;
+export type NoteCreatePayloadInput = z.input<typeof NoteCreatePayloadSchema>;
+
+export type NoteUpdatePayload = z.infer<typeof NoteUpdatePayloadSchema>;
+export type NoteUpdatePayloadInput = z.input<typeof NoteUpdatePayloadSchema>;
+
+export type NoteId = z.infer<typeof NoteIdSchema>;
+export type NoteIdInput = z.input<typeof NoteIdSchema>;
+
+export type TaskNotesListQuery = z.infer<typeof TaskNotesListQuerySchema>;
+export type TaskNotesListQueryInput = z.input<typeof TaskNotesListQuerySchema>;
+
+export type CaseNotesListQuery = z.infer<typeof CaseNotesListQuerySchema>;
+export type CaseNotesListQueryInput = z.input<typeof CaseNotesListQuerySchema>;
+
+export type ConsultationNotesListQuery = z.infer<typeof ConsultationNotesListQuerySchema>;
+export type ConsultationNotesListQueryInput = z.input<typeof ConsultationNotesListQuerySchema>;

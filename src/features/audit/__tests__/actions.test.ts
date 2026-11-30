@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { z } from "zod";
 
-import { EntityActivityLogListQuerySchema } from "@/features/audit/schemas";
+import type { EntityActivityLogListQueryPayloadInput } from "@/features/audit/schemas";
 import { mockSessionUser } from "@/test-utils/fixtures";
 
 const mockUser = mockSessionUser({ id: "u1", email: "e", role: "Admin", name: "n" });
@@ -86,15 +85,15 @@ describe("getEntityActivityLogAction", () => {
     await expect(
       getEntityActivityLogAction({
         entityId: "550e8400-e29b-41d4-a716-446655440000",
-      } as unknown as z.input<typeof EntityActivityLogListQuerySchema>),
+      } as unknown as EntityActivityLogListQueryPayloadInput),
     ).rejects.toThrow("Invalid query parameters");
   });
 
   it("throws on missing entityId", async () => {
     await expect(
-      getEntityActivityLogAction({ entityType: "Case" } as unknown as z.input<
-        typeof EntityActivityLogListQuerySchema
-      >),
+      getEntityActivityLogAction({
+        entityType: "Case",
+      } as unknown as EntityActivityLogListQueryPayloadInput),
     ).rejects.toThrow("Invalid query parameters");
   });
 });

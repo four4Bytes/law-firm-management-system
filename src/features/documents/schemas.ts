@@ -56,3 +56,15 @@ export const DocumentConfirmPayloadSchema = z
 export const DocumentIdSchema = z.object({
   documentId: z.uuid(),
 });
+
+export type DocumentListQuery = z.infer<typeof DocumentListQuerySchema>;
+export type DocumentListQueryInput = z.input<typeof DocumentListQuerySchema>;
+
+export type DocumentUploadPayload = z.infer<typeof DocumentUploadPayloadSchema>;
+export type DocumentUploadPayloadInput = z.input<typeof DocumentUploadPayloadSchema>;
+
+export type DocumentConfirmPayload = z.infer<typeof DocumentConfirmPayloadSchema>;
+export type DocumentConfirmPayloadInput = z.input<typeof DocumentConfirmPayloadSchema>;
+
+export type DocumentId = z.infer<typeof DocumentIdSchema>;
+export type DocumentIdInput = z.input<typeof DocumentIdSchema>;

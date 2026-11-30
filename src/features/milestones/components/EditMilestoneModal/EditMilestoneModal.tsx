@@ -3,7 +3,6 @@
 import { CalendarDate, Time } from "@internationalized/date";
 import { useState } from "react";
 import { Form } from "react-aria-components";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/Button/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog/ConfirmDialog";
@@ -14,7 +13,10 @@ import { TextField } from "@/components/ui/TextField/TextField";
 import { TimeField } from "@/components/ui/TimeField/TimeField";
 import { updateMilestoneAction } from "@/features/milestones/actions";
 import type { MilestoneRow } from "@/features/milestones/queries";
-import { MilestoneUpdatePayloadSchema } from "@/features/milestones/schemas";
+import {
+  MilestoneUpdatePayloadSchema,
+  type MilestoneUpdatePayloadInput,
+} from "@/features/milestones/schemas";
 import { isTerminalMilestoneStatus, milestoneStatusOptions } from "@/features/milestones/status";
 import { CaseMilestoneStatus } from "@/generated/prisma/browser";
 import { toastError } from "@/lib/hooks/toast-utils";
@@ -117,9 +119,7 @@ export function EditMilestoneModal({
     return undefined;
   }
 
-  const { isPending, submitForm, handleCancel } = useModalForm<
-    z.input<typeof MilestoneUpdatePayloadSchema>
-  >({
+  const { isPending, submitForm, handleCancel } = useModalForm<MilestoneUpdatePayloadInput>({
     submit: updateMilestoneAction,
     onOpenChange,
     onSuccess,

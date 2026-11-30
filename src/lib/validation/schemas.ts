@@ -56,3 +56,18 @@ export function enumFilterParamSchema<T extends string>(allowed: readonly T[]) {
 export function exactlyOneOf<T extends object>(payload: T, keys: readonly (keyof T)[]): boolean {
   return keys.filter((key) => !!payload[key]).length === 1;
 }
+
+/** Parsed sort descriptor for a paginated query. */
+export type SortQuery = z.infer<typeof SortQuerySchema>;
+/** Pre-parse sort descriptor accepted by paginated query callers. */
+export type SortQueryInput = z.input<typeof SortQuerySchema>;
+
+/** Parsed pagination parameters with defaults applied. */
+export type PageQuery = z.infer<typeof PageQuerySchema>;
+/** Pre-parse pagination parameters accepted by Server Actions. */
+export type PageQueryInput = z.input<typeof PageQuerySchema>;
+
+/** Parsed optional integer limit. */
+export type Limit = z.infer<typeof LimitSchema>;
+/** Pre-parse optional limit, which may arrive as a numeric string. */
+export type LimitInput = z.input<typeof LimitSchema>;

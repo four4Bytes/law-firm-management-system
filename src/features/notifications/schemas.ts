@@ -9,6 +9,7 @@ export const NotificationMarkReadSchema = z.object({
 });
 
 export type NotificationMarkReadPayload = z.infer<typeof NotificationMarkReadSchema>;
+export type NotificationMarkReadPayloadInput = z.input<typeof NotificationMarkReadSchema>;
 
 export const NotificationDispatchSchema = z.object({
   userIds: z.array(z.uuid()).min(1),
@@ -23,9 +24,11 @@ export const NotificationDispatchSchema = z.object({
 });
 
 export type NotificationDispatchPayload = z.infer<typeof NotificationDispatchSchema>;
+export type NotificationDispatchPayloadInput = z.input<typeof NotificationDispatchSchema>;
 
 export const UnreadNotificationsSchema = z.object({
   limit: LimitSchema,
 });
 
 export type UnreadNotificationsPayload = z.infer<typeof UnreadNotificationsSchema>;
+export type UnreadNotificationsPayloadInput = z.input<typeof UnreadNotificationsSchema>;

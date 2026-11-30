@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 import { Form } from "react-aria-components";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/Button/Button";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { Separator } from "@/components/ui/Separator/Separator";
 import { TextField } from "@/components/ui/TextField/TextField";
 import { createCaseWithClientAction } from "@/features/cases/actions";
-import { CaseWithClientCreatePayloadSchema } from "@/features/cases/schemas";
+import {
+  CaseWithClientCreatePayloadSchema,
+  type CaseWithClientCreatePayloadInput,
+} from "@/features/cases/schemas";
 import { UserChips } from "@/features/users/components/UserChips/UserChips";
 import { UserSelect } from "@/features/users/components/UserSelect/UserSelect";
 import type { UserSummary } from "@/features/users/types";
@@ -60,7 +62,7 @@ export function AddCaseModal({ isOpen, onOpenChange, onSuccess, users }: AddCase
   const { caseTitle, caseType, partiesInvolved } = caseFields;
 
   const { isPending, submitForm, handleCancel } = useModalForm<
-    z.input<typeof CaseWithClientCreatePayloadSchema>,
+    CaseWithClientCreatePayloadInput,
     { id: string }
   >({
     submit: createCaseWithClientAction,

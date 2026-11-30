@@ -77,8 +77,29 @@ export const CaseWithClientUpdatePayloadSchema = z.object({
   case: CaseUpdateDataSchema,
 });
 
+export type CaseListQuery = z.infer<typeof CaseListQuerySchema>;
+export type CaseListQueryInput = z.input<typeof CaseListQuerySchema>;
+
+export type CaseStatusFilterParam = z.infer<typeof CaseStatusFilterParamSchema>;
+export type CaseStatusFilterParamInput = z.input<typeof CaseStatusFilterParamSchema>;
+
+export type CaseOverviewId = z.infer<typeof CaseOverviewIdSchema>;
+export type CaseOverviewIdInput = z.input<typeof CaseOverviewIdSchema>;
+
 export type CaseCreatePayload = z.infer<typeof CaseCreatePayloadSchema>;
+export type CaseCreatePayloadInput = z.input<typeof CaseCreatePayloadSchema>;
+
 export type CaseUpdatePayload = z.infer<typeof CaseUpdatePayloadSchema>;
+export type CaseUpdatePayloadInput = z.input<typeof CaseUpdatePayloadSchema>;
+
+export type CaseStatusChangePayload = z.infer<typeof CaseStatusChangePayloadSchema>;
+export type CaseStatusChangePayloadInput = z.input<typeof CaseStatusChangePayloadSchema>;
+
 export type CaseDeletePayload = z.infer<typeof CaseDeletePayloadSchema>;
+export type CaseDeletePayloadInput = z.input<typeof CaseDeletePayloadSchema>;
+
 export type CaseWithClientCreatePayload = z.infer<typeof CaseWithClientCreatePayloadSchema>;
+export type CaseWithClientCreatePayloadInput = z.input<typeof CaseWithClientCreatePayloadSchema>;
+
 export type CaseWithClientUpdatePayload = z.infer<typeof CaseWithClientUpdatePayloadSchema>;
+export type CaseWithClientUpdatePayloadInput = z.input<typeof CaseWithClientUpdatePayloadSchema>;

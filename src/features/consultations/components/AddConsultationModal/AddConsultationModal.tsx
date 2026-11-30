@@ -3,7 +3,6 @@
 import { CalendarDate, Time } from "@internationalized/date";
 import { useState } from "react";
 import { Form } from "react-aria-components";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/Button/Button";
 import { DatePicker } from "@/components/ui/DatePicker/DatePicker";
@@ -13,7 +12,10 @@ import { Separator } from "@/components/ui/Separator/Separator";
 import { TextField } from "@/components/ui/TextField/TextField";
 import { TimeField } from "@/components/ui/TimeField/TimeField";
 import { createConsultationWithClientAction } from "@/features/consultations/actions";
-import { ConsultationWithClientCreatePayloadSchema } from "@/features/consultations/schemas";
+import {
+  ConsultationWithClientCreatePayloadSchema,
+  type ConsultationWithClientCreatePayloadInput,
+} from "@/features/consultations/schemas";
 import { UserChips } from "@/features/users/components/UserChips/UserChips";
 import { UserSelect } from "@/features/users/components/UserSelect/UserSelect";
 import type { UserSummary } from "@/features/users/types";
@@ -93,7 +95,7 @@ export function AddConsultationModal({
   }
 
   const { isPending, submitForm, handleCancel } = useModalForm<
-    z.input<typeof ConsultationWithClientCreatePayloadSchema>,
+    ConsultationWithClientCreatePayloadInput,
     { id: string }
   >({
     submit: createConsultationWithClientAction,

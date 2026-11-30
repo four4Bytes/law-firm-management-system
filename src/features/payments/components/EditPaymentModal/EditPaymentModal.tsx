@@ -3,7 +3,6 @@
 import { CalendarDate } from "@internationalized/date";
 import { useState } from "react";
 import { Form } from "react-aria-components";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/Button/Button";
 import { DatePicker } from "@/components/ui/DatePicker/DatePicker";
@@ -12,7 +11,10 @@ import { Select, SelectItem } from "@/components/ui/Select/Select";
 import { TextField } from "@/components/ui/TextField/TextField";
 import { updatePaymentAction } from "@/features/payments/actions";
 import type { PaymentRow } from "@/features/payments/queries";
-import { PaymentUpdatePayloadSchema } from "@/features/payments/schemas";
+import {
+  PaymentUpdatePayloadSchema,
+  type PaymentUpdatePayloadInput,
+} from "@/features/payments/schemas";
 import { PaymentStatus } from "@/generated/prisma/browser";
 import { useModalForm } from "@/lib/hooks/useModalForm";
 import { toCalendarDate } from "@/lib/primitives/date";
@@ -48,9 +50,7 @@ export function EditPaymentModal({
   const [paymentMethod, setPaymentMethod] = useState(payment.payment_method ?? "");
   const [receiptNumber, setReceiptNumber] = useState(payment.receipt_number ?? "");
 
-  const { isPending, submitForm, handleCancel } = useModalForm<
-    z.input<typeof PaymentUpdatePayloadSchema>
-  >({
+  const { isPending, submitForm, handleCancel } = useModalForm<PaymentUpdatePayloadInput>({
     submit: updatePaymentAction,
     onOpenChange,
     onSuccess,

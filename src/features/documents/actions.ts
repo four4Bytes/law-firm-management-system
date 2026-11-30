@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { z } from "zod";
 
 import { logAudit } from "@/features/audit/mutations";
 import { getCaseAccessContext } from "@/features/cases/queries";
@@ -49,6 +48,10 @@ import {
   DocumentIdSchema,
   DocumentListQuerySchema,
   DocumentUploadPayloadSchema,
+  type DocumentConfirmPayloadInput,
+  type DocumentIdInput,
+  type DocumentListQueryInput,
+  type DocumentUploadPayloadInput,
 } from "./schemas";
 
 interface DocumentParentPayload {
@@ -121,9 +124,7 @@ function isConsistentUploadKey({
   return key.toLowerCase().endsWith(`.${getFileExtension(fileName)}`);
 }
 
-export async function getDocumentsPaginatedAction(
-  params: z.input<typeof DocumentListQuerySchema>,
-): Promise<{
+export async function getDocumentsPaginatedAction(params: DocumentListQueryInput): Promise<{
   rows: DocumentRow[];
   nextCursor: string | null;
 }> {
@@ -149,9 +150,7 @@ export async function getDocumentsPaginatedAction(
   return getDocumentsPaginated(parsed.data);
 }
 
-export async function getDocumentUploadUrlAction(
-  payload: z.input<typeof DocumentUploadPayloadSchema>,
-): Promise<{
+export async function getDocumentUploadUrlAction(payload: DocumentUploadPayloadInput): Promise<{
   key: string;
   uploadUrl: string;
   contentType: string;
@@ -184,7 +183,7 @@ export async function getDocumentUploadUrlAction(
 }
 
 export async function confirmDocumentUploadAction(
-  payload: z.input<typeof DocumentConfirmPayloadSchema>,
+  payload: DocumentConfirmPayloadInput,
 ): Promise<ActionDataResponse<{ id: string }>> {
   const session = await requireAuth();
 
@@ -302,7 +301,7 @@ export async function getDocumentDownloadUrlAction(documentId: string): Promise<
 }
 
 export async function deleteDocumentAction(
-  payload: z.input<typeof DocumentIdSchema>,
+  payload: DocumentIdInput,
 ): Promise<ActionStatusResponse> {
   const session = await requireAuth();
 

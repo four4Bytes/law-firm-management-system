@@ -40,3 +40,18 @@ export const UpdateUserSchema = z.object({
 export const DeactivateUserSchema = z.object({
   userId: z.uuid(),
 });
+
+export type UserListQuery = z.infer<typeof UserListQuerySchema>;
+export type UserListQueryInput = z.input<typeof UserListQuerySchema>;
+
+export type UserRoleFilterParam = z.infer<typeof UserRoleFilterParamSchema>;
+export type UserRoleFilterParamInput = z.input<typeof UserRoleFilterParamSchema>;
+
+export type CreateUser = z.infer<typeof CreateUserSchema>;
+export type CreateUserInput = z.input<typeof CreateUserSchema>;
+
+export type UpdateUser = z.infer<typeof UpdateUserSchema>;
+export type UpdateUserInput = z.input<typeof UpdateUserSchema>;
+
+export type DeactivateUser = z.infer<typeof DeactivateUserSchema>;
+export type DeactivateUserInput = z.input<typeof DeactivateUserSchema>;

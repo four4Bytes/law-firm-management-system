@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { z } from "zod";
 
 import { logAudit } from "@/features/audit/mutations";
 import {
@@ -59,6 +58,14 @@ import {
   ConsultationUpdatePayloadSchema,
   ConsultationWithClientCreatePayloadSchema,
   ConsultationWithClientUpdatePayloadSchema,
+  type AcceptConsultationWithCasePayloadInput,
+  type ConsultationCreatePayloadInput,
+  type ConsultationDeletePayloadInput,
+  type ConsultationListQueryInput,
+  type ConsultationStatusChangePayloadInput,
+  type ConsultationUpdatePayloadInput,
+  type ConsultationWithClientCreatePayloadInput,
+  type ConsultationWithClientUpdatePayloadInput,
 } from "./schemas";
 import { describeConsultationNextSteps, isValidConsultationStatusTransition } from "./status";
 
@@ -136,9 +143,7 @@ function mapAcceptMutationError(error: unknown): ActionStatusResponse | null {
   }
 }
 
-export async function getConsultationsPaginatedAction(
-  params: z.input<typeof ConsultationListQuerySchema>,
-): Promise<{
+export async function getConsultationsPaginatedAction(params: ConsultationListQueryInput): Promise<{
   consultations: ConsultationRow[];
   nextCursor: string | null;
 }> {
@@ -188,7 +193,7 @@ export async function getConsultationForEditAction(
 }
 
 export async function createConsultationAction(
-  payload: z.input<typeof ConsultationCreatePayloadSchema>,
+  payload: ConsultationCreatePayloadInput,
 ): Promise<ActionStatusResponse> {
   try {
     const session = await requirePermission("consultation.create");
@@ -243,7 +248,7 @@ export async function createConsultationAction(
 }
 
 export async function createConsultationWithClientAction(
-  payload: z.input<typeof ConsultationWithClientCreatePayloadSchema>,
+  payload: ConsultationWithClientCreatePayloadInput,
 ): Promise<ActionDataResponse<{ id: string }>> {
   try {
     const session = await requirePermission("consultation.create");
@@ -295,7 +300,7 @@ export async function createConsultationWithClientAction(
 }
 
 export async function updateConsultationAction(
-  payload: z.input<typeof ConsultationUpdatePayloadSchema>,
+  payload: ConsultationUpdatePayloadInput,
 ): Promise<ActionStatusResponse> {
   const session = await requireAuth();
 
@@ -400,7 +405,7 @@ export async function updateConsultationAction(
 }
 
 export async function updateConsultationWithClientAction(
-  payload: z.input<typeof ConsultationWithClientUpdatePayloadSchema>,
+  payload: ConsultationWithClientUpdatePayloadInput,
 ): Promise<ActionStatusResponse> {
   const session = await requireAuth();
 
@@ -505,7 +510,7 @@ export async function updateConsultationWithClientAction(
 }
 
 export async function changeConsultationStatusAction(
-  payload: z.input<typeof ConsultationStatusChangePayloadSchema>,
+  payload: ConsultationStatusChangePayloadInput,
 ): Promise<ActionStatusResponse> {
   const session = await requireAuth();
 
@@ -603,7 +608,7 @@ export async function changeConsultationStatusAction(
 }
 
 export async function deleteConsultationAction(
-  payload: z.input<typeof ConsultationDeletePayloadSchema>,
+  payload: ConsultationDeletePayloadInput,
 ): Promise<ActionStatusResponse> {
   const session = await requireAuth();
 
@@ -646,7 +651,7 @@ export async function deleteConsultationAction(
 }
 
 export async function acceptConsultationWithCaseAction(
-  payload: z.input<typeof AcceptConsultationWithCasePayloadSchema>,
+  payload: AcceptConsultationWithCasePayloadInput,
 ): Promise<ActionDataResponse<{ caseId: string }>> {
   try {
     const session = await requireAuth();

@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { z } from "zod";
 
 import { logAudit } from "@/features/audit/mutations";
 import {
@@ -56,6 +55,13 @@ import {
   CaseUpdatePayloadSchema,
   CaseWithClientCreatePayloadSchema,
   CaseWithClientUpdatePayloadSchema,
+  type CaseCreatePayloadInput,
+  type CaseDeletePayloadInput,
+  type CaseListQueryInput,
+  type CaseStatusChangePayloadInput,
+  type CaseUpdatePayloadInput,
+  type CaseWithClientCreatePayloadInput,
+  type CaseWithClientUpdatePayloadInput,
 } from "./schemas";
 import { describeCaseNextSteps, isValidCaseStatusTransition } from "./status";
 
@@ -77,9 +83,7 @@ async function hasCasePermission(
   return can(session.role, permission, access);
 }
 
-export async function getCasesPaginatedAction(
-  params: z.input<typeof CaseListQuerySchema>,
-): Promise<{
+export async function getCasesPaginatedAction(params: CaseListQueryInput): Promise<{
   cases: CaseRow[];
   nextCursor: string | null;
 }> {
@@ -165,7 +169,7 @@ async function checkConsultationLink(
 }
 
 export async function createCaseAction(
-  payload: z.input<typeof CaseCreatePayloadSchema>,
+  payload: CaseCreatePayloadInput,
 ): Promise<ActionDataResponse<{ id: string }>> {
   try {
     const session = await requirePermission("case.create");
@@ -239,7 +243,7 @@ export async function createCaseAction(
 }
 
 export async function createCaseWithClientAction(
-  payload: z.input<typeof CaseWithClientCreatePayloadSchema>,
+  payload: CaseWithClientCreatePayloadInput,
 ): Promise<ActionDataResponse<{ id: string }>> {
   try {
     const session = await requirePermission("case.create");
@@ -288,7 +292,7 @@ export async function createCaseWithClientAction(
 }
 
 export async function updateCaseAction(
-  payload: z.input<typeof CaseUpdatePayloadSchema>,
+  payload: CaseUpdatePayloadInput,
 ): Promise<ActionStatusResponse> {
   const session = await requireAuth();
 
@@ -361,7 +365,7 @@ export async function updateCaseAction(
 }
 
 export async function updateCaseWithClientAction(
-  payload: z.input<typeof CaseWithClientUpdatePayloadSchema>,
+  payload: CaseWithClientUpdatePayloadInput,
 ): Promise<ActionStatusResponse> {
   const session = await requireAuth();
 
@@ -423,7 +427,7 @@ export async function updateCaseWithClientAction(
 }
 
 export async function changeCaseStatusAction(
-  payload: z.input<typeof CaseStatusChangePayloadSchema>,
+  payload: CaseStatusChangePayloadInput,
 ): Promise<ActionStatusResponse> {
   const session = await requireAuth();
 
@@ -495,7 +499,7 @@ export async function changeCaseStatusAction(
 }
 
 export async function deleteCaseAction(
-  payload: z.input<typeof CaseDeletePayloadSchema>,
+  payload: CaseDeletePayloadInput,
 ): Promise<ActionStatusResponse> {
   const session = await requireAuth();
 

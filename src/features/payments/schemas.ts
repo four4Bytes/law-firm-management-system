@@ -44,3 +44,15 @@ export const PaymentUpdatePayloadSchema = z.object({
   payment_method: optionalText(100, "Payment method", true),
   receipt_number: optionalText(100, "Receipt number", true),
 });
+
+export type PaymentListQuery = z.infer<typeof PaymentListQuerySchema>;
+export type PaymentListQueryInput = z.input<typeof PaymentListQuerySchema>;
+
+export type PaymentId = z.infer<typeof PaymentIdSchema>;
+export type PaymentIdInput = z.input<typeof PaymentIdSchema>;
+
+export type PaymentCreatePayload = z.infer<typeof PaymentCreatePayloadSchema>;
+export type PaymentCreatePayloadInput = z.input<typeof PaymentCreatePayloadSchema>;
+
+export type PaymentUpdatePayload = z.infer<typeof PaymentUpdatePayloadSchema>;
+export type PaymentUpdatePayloadInput = z.input<typeof PaymentUpdatePayloadSchema>;

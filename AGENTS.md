@@ -227,6 +227,11 @@ connectionString }) })`. Generated client at `src/generated/prisma/`. Singleton 
 - Every exported Server Action must validate its input via `z.safeParse()` before executing any business logic. Do not
   declare schemas inside action files; import them from feature-specific schema files (e.g., `@/features/cases/schemas`)
   so they can be reused by client forms.
+- Every exported schema in a `schemas.ts` file exports two derived type aliases: an output type (`z.infer`, named
+  after the schema or its established type name, e.g. `CaseCreatePayload`) and an input type (`z.input`, the output
+  name plus `Input`, e.g. `CaseCreatePayloadInput`). The output type is for parsed data passed to mutations; the input
+  type is for Server Action parameters and `useModalForm<TArgs>` in client forms. Writing `z.input<typeof ...>` or
+  `z.infer<typeof ...>` outside schema files is banned - import the named alias. See `documentation/security.md`.
 - String hygiene: ensure all string parameters in schemas call `.trim().min(1)` and include a `.max()` constraint
   matching database limits to prevent malicious database exhaustion. Reject whitespace-only values.
 - Strict parameter assurances: validate all structural parameters meticulously. Ensure IDs call `.uuid()` or

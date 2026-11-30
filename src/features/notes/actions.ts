@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { z } from "zod";
 
 import { logAudit } from "@/features/audit/mutations";
 import { getCaseAccessContext } from "@/features/cases/queries";
@@ -45,6 +44,12 @@ import {
   NoteIdSchema,
   NoteUpdatePayloadSchema,
   TaskNotesListQuerySchema,
+  type CaseNotesListQueryInput,
+  type ConsultationNotesListQueryInput,
+  type NoteCreatePayloadInput,
+  type NoteIdInput,
+  type NoteUpdatePayloadInput,
+  type TaskNotesListQueryInput,
 } from "./schemas";
 
 export async function getNoteRowByIdAction(
@@ -81,9 +86,7 @@ export async function getNoteRowByIdAction(
   };
 }
 
-export async function getTaskNotesPaginatedAction(
-  params: z.input<typeof TaskNotesListQuerySchema>,
-): Promise<{
+export async function getTaskNotesPaginatedAction(params: TaskNotesListQueryInput): Promise<{
   rows: NoteRow[];
   nextCursor: string | null;
 }> {
@@ -102,9 +105,7 @@ export async function getTaskNotesPaginatedAction(
   return getTaskNotesPaginated(parsed.data);
 }
 
-export async function getCaseNotesPaginatedAction(
-  params: z.input<typeof CaseNotesListQuerySchema>,
-): Promise<{
+export async function getCaseNotesPaginatedAction(params: CaseNotesListQueryInput): Promise<{
   rows: NoteRow[];
   nextCursor: string | null;
 }> {
@@ -124,7 +125,7 @@ export async function getCaseNotesPaginatedAction(
 }
 
 export async function getCaseNotesWithTaskNotesPaginatedAction(
-  params: z.input<typeof CaseNotesListQuerySchema>,
+  params: CaseNotesListQueryInput,
 ): Promise<{
   rows: NoteRow[];
   nextCursor: string | null;
@@ -145,7 +146,7 @@ export async function getCaseNotesWithTaskNotesPaginatedAction(
 }
 
 export async function getConsultationNotesPaginatedAction(
-  params: z.input<typeof ConsultationNotesListQuerySchema>,
+  params: ConsultationNotesListQueryInput,
 ): Promise<{
   rows: NoteRow[];
   nextCursor: string | null;
@@ -166,7 +167,7 @@ export async function getConsultationNotesPaginatedAction(
 }
 
 export async function createNoteAction(
-  payload: z.input<typeof NoteCreatePayloadSchema>,
+  payload: NoteCreatePayloadInput,
 ): Promise<ActionDataResponse<{ id: string }>> {
   const session = await requireAuth();
 
@@ -243,7 +244,7 @@ export async function createNoteAction(
 }
 
 export async function updateNoteAction(
-  payload: z.input<typeof NoteUpdatePayloadSchema>,
+  payload: NoteUpdatePayloadInput,
 ): Promise<ActionStatusResponse> {
   const session = await requireAuth();
 
@@ -296,9 +297,7 @@ export async function updateNoteAction(
   }
 }
 
-export async function deleteNoteAction(
-  payload: z.input<typeof NoteIdSchema>,
-): Promise<ActionStatusResponse> {
+export async function deleteNoteAction(payload: NoteIdInput): Promise<ActionStatusResponse> {
   const session = await requireAuth();
 
   const parsed = NoteIdSchema.safeParse(payload);

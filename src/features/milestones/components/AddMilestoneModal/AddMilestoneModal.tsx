@@ -3,7 +3,6 @@
 import { CalendarDate, Time } from "@internationalized/date";
 import { useState } from "react";
 import { Form } from "react-aria-components";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/Button/Button";
 import { DatePicker } from "@/components/ui/DatePicker/DatePicker";
@@ -11,7 +10,10 @@ import { Modal } from "@/components/ui/Modal/Modal";
 import { TextField } from "@/components/ui/TextField/TextField";
 import { TimeField } from "@/components/ui/TimeField/TimeField";
 import { createMilestoneAction } from "@/features/milestones/actions";
-import { MilestoneCreatePayloadSchema } from "@/features/milestones/schemas";
+import {
+  MilestoneCreatePayloadSchema,
+  type MilestoneCreatePayloadInput,
+} from "@/features/milestones/schemas";
 import { CaseMilestoneStatus } from "@/generated/prisma/browser";
 import { useModalForm } from "@/lib/hooks/useModalForm";
 import { combineDateTime, getToday, isBeforeToday } from "@/lib/primitives/date";
@@ -44,9 +46,7 @@ export function AddMilestoneModal({
     return null;
   }
 
-  const { isPending, submitForm, handleCancel } = useModalForm<
-    z.input<typeof MilestoneCreatePayloadSchema>
-  >({
+  const { isPending, submitForm, handleCancel } = useModalForm<MilestoneCreatePayloadInput>({
     submit: createMilestoneAction,
     onOpenChange,
     onSuccess,

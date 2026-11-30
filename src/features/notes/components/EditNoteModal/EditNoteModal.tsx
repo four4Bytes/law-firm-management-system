@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/Button/Button";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { TextField } from "@/components/ui/TextField/TextField";
 import { updateNoteAction } from "@/features/notes/actions";
 import type { NoteRow } from "@/features/notes/queries";
-import { NoteUpdatePayloadSchema } from "@/features/notes/schemas";
+import { NoteUpdatePayloadSchema, type NoteUpdatePayloadInput } from "@/features/notes/schemas";
 import { useModalForm } from "@/lib/hooks/useModalForm";
 import { createFieldValidator, requiredString } from "@/lib/validation/form-utils";
 
@@ -24,9 +23,7 @@ interface EditNoteModalProps {
 export function EditNoteModal({ isOpen, onOpenChange, onSuccess, note }: EditNoteModalProps) {
   const [content, setContent] = useState(note.content);
 
-  const { isPending, submitForm, handleCancel } = useModalForm<
-    z.input<typeof NoteUpdatePayloadSchema>
-  >({
+  const { isPending, submitForm, handleCancel } = useModalForm<NoteUpdatePayloadInput>({
     submit: updateNoteAction,
     onOpenChange,
     onSuccess,

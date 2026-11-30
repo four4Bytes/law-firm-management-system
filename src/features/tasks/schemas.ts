@@ -54,3 +54,27 @@ export const TaskRemoveReviewerSchema = z.object({
   taskId: z.uuid(),
   reviewerUserId: z.uuid(),
 });
+
+export type TaskId = z.infer<typeof TaskIdSchema>;
+export type TaskIdInput = z.input<typeof TaskIdSchema>;
+
+export type TaskListQuery = z.infer<typeof TaskListQuerySchema>;
+export type TaskListQueryInput = z.input<typeof TaskListQuerySchema>;
+
+export type TaskCreatePayload = z.infer<typeof TaskCreatePayloadSchema>;
+export type TaskCreatePayloadInput = z.input<typeof TaskCreatePayloadSchema>;
+
+export type TaskUpdatePayload = z.infer<typeof TaskUpdatePayloadSchema>;
+export type TaskUpdatePayloadInput = z.input<typeof TaskUpdatePayloadSchema>;
+
+export type TaskSubmit = z.infer<typeof TaskSubmitSchema>;
+export type TaskSubmitInput = z.input<typeof TaskSubmitSchema>;
+
+export type TaskReview = z.infer<typeof TaskReviewSchema>;
+export type TaskReviewInput = z.input<typeof TaskReviewSchema>;
+
+export type TaskAddReviewer = z.infer<typeof TaskAddReviewerSchema>;
+export type TaskAddReviewerInput = z.input<typeof TaskAddReviewerSchema>;
+
+export type TaskRemoveReviewer = z.infer<typeof TaskRemoveReviewerSchema>;
+export type TaskRemoveReviewerInput = z.input<typeof TaskRemoveReviewerSchema>;

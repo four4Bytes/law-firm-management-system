@@ -49,7 +49,7 @@ interface UseModalFormReturn<TArgs> {
  * Shared form-submission lifecycle for modals.
  *
  * Callers must provide the `TArgs` generic explicitly (e.g.
- * `useModalForm<z.input<typeof SomeSchema>>`) because `submit` cannot infer it
+ * `useModalForm<SomePayloadInput>`) because `submit` cannot infer it
  * from the payload - omitting it widens `submitForm` arguments to `unknown`.
  *
  * @typeParam TArgs - The payload type accepted by the Server Action.

@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { z } from "zod";
 
 import { logAudit } from "@/features/audit/mutations";
 import { getCaseAccessContext } from "@/features/cases/queries";
@@ -52,6 +51,14 @@ import {
   TaskReviewSchema,
   TaskSubmitSchema,
   TaskUpdatePayloadSchema,
+  type TaskAddReviewerInput,
+  type TaskCreatePayloadInput,
+  type TaskIdInput,
+  type TaskListQueryInput,
+  type TaskRemoveReviewerInput,
+  type TaskReviewInput,
+  type TaskSubmitInput,
+  type TaskUpdatePayloadInput,
 } from "./schemas";
 import {
   hasAssigneeReviewerOverlap,
@@ -161,9 +168,7 @@ export async function getTaskDetailRowByIdAction(taskId: string): Promise<{
   return { row, canUpdate, capabilities, currentUserId: session.id };
 }
 
-export async function getTasksPaginatedAction(
-  params: z.input<typeof TaskListQuerySchema>,
-): Promise<{
+export async function getTasksPaginatedAction(params: TaskListQueryInput): Promise<{
   rows: TaskRow[];
   nextCursor: string | null;
 }> {
@@ -181,7 +186,7 @@ export async function getTasksPaginatedAction(
 }
 
 export async function createTaskAction(
-  payload: z.input<typeof TaskCreatePayloadSchema>,
+  payload: TaskCreatePayloadInput,
 ): Promise<ActionDataResponse<{ id: string }>> {
   const session = await requireAuth();
 
@@ -247,7 +252,7 @@ export async function createTaskAction(
 }
 
 export async function updateTaskAction(
-  payload: z.input<typeof TaskUpdatePayloadSchema>,
+  payload: TaskUpdatePayloadInput,
 ): Promise<ActionStatusResponse> {
   const session = await requireAuth();
 
@@ -364,9 +369,7 @@ export async function updateTaskAction(
   }
 }
 
-export async function deleteTaskAction(
-  payload: z.input<typeof TaskIdSchema>,
-): Promise<ActionStatusResponse> {
+export async function deleteTaskAction(payload: TaskIdInput): Promise<ActionStatusResponse> {
   const session = await requireAuth();
 
   const parsed = TaskIdSchema.safeParse(payload);
@@ -404,7 +407,7 @@ export async function deleteTaskAction(
 }
 
 export async function submitTaskAction(
-  payload: z.input<typeof TaskSubmitSchema>,
+  payload: TaskSubmitInput,
 ): Promise<ActionDataResponse<{ taskStatus: TaskStatus }>> {
   const session = await requireAuth();
 
@@ -469,7 +472,7 @@ export async function submitTaskAction(
 }
 
 export async function reviewTaskAction(
-  payload: z.input<typeof TaskReviewSchema>,
+  payload: TaskReviewInput,
 ): Promise<ActionDataResponse<{ taskStatus: TaskStatus }>> {
   const session = await requireAuth();
 
@@ -543,7 +546,7 @@ export async function reviewTaskAction(
 }
 
 export async function addTaskReviewerAction(
-  payload: z.input<typeof TaskAddReviewerSchema>,
+  payload: TaskAddReviewerInput,
 ): Promise<ActionStatusResponse> {
   const session = await requireAuth();
 
@@ -603,7 +606,7 @@ export async function addTaskReviewerAction(
 }
 
 export async function removeTaskReviewerAction(
-  payload: z.input<typeof TaskRemoveReviewerSchema>,
+  payload: TaskRemoveReviewerInput,
 ): Promise<ActionStatusResponse> {
   const session = await requireAuth();
 
@@ -653,7 +656,7 @@ export async function removeTaskReviewerAction(
 }
 
 export async function reopenTaskAction(
-  payload: z.input<typeof TaskIdSchema>,
+  payload: TaskIdInput,
 ): Promise<ActionDataResponse<{ taskStatus: TaskStatus }>> {
   const session = await requireAuth();
 

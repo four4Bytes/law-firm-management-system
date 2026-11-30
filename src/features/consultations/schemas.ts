@@ -93,15 +93,48 @@ export const ConsultationWithClientUpdatePayloadSchema = z.object({
   consultation: ConsultationUpdateDataSchema,
 });
 
+export type ConsultationListQuery = z.infer<typeof ConsultationListQuerySchema>;
+export type ConsultationListQueryInput = z.input<typeof ConsultationListQuerySchema>;
+
+export type ConsultationStatusFilterParam = z.infer<typeof ConsultationStatusFilterParamSchema>;
+export type ConsultationStatusFilterParamInput = z.input<
+  typeof ConsultationStatusFilterParamSchema
+>;
+
+export type ConsultationOverviewId = z.infer<typeof ConsultationOverviewIdSchema>;
+export type ConsultationOverviewIdInput = z.input<typeof ConsultationOverviewIdSchema>;
+
 export type ConsultationCreatePayload = z.infer<typeof ConsultationCreatePayloadSchema>;
+export type ConsultationCreatePayloadInput = z.input<typeof ConsultationCreatePayloadSchema>;
+
 export type ConsultationUpdatePayload = z.infer<typeof ConsultationUpdatePayloadSchema>;
+export type ConsultationUpdatePayloadInput = z.input<typeof ConsultationUpdatePayloadSchema>;
+
 export type ConsultationDeletePayload = z.infer<typeof ConsultationDeletePayloadSchema>;
+export type ConsultationDeletePayloadInput = z.input<typeof ConsultationDeletePayloadSchema>;
+
+export type ConsultationStatusChangePayload = z.infer<typeof ConsultationStatusChangePayloadSchema>;
+export type ConsultationStatusChangePayloadInput = z.input<
+  typeof ConsultationStatusChangePayloadSchema
+>;
+
 export type AcceptConsultationWithCasePayload = z.infer<
   typeof AcceptConsultationWithCasePayloadSchema
 >;
+export type AcceptConsultationWithCasePayloadInput = z.input<
+  typeof AcceptConsultationWithCasePayloadSchema
+>;
+
 export type ConsultationWithClientCreatePayload = z.infer<
   typeof ConsultationWithClientCreatePayloadSchema
 >;
+export type ConsultationWithClientCreatePayloadInput = z.input<
+  typeof ConsultationWithClientCreatePayloadSchema
+>;
+
 export type ConsultationWithClientUpdatePayload = z.infer<
+  typeof ConsultationWithClientUpdatePayloadSchema
+>;
+export type ConsultationWithClientUpdatePayloadInput = z.input<
   typeof ConsultationWithClientUpdatePayloadSchema
 >;

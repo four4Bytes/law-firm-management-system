@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { Form } from "react-aria-components";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/Button/Button";
 import { Modal } from "@/components/ui/Modal/Modal";
@@ -10,7 +9,10 @@ import { Separator } from "@/components/ui/Separator/Separator";
 import { TextField } from "@/components/ui/TextField/TextField";
 import { updateCaseWithClientAction } from "@/features/cases/actions";
 import type { CaseEditData } from "@/features/cases/queries";
-import { CaseWithClientUpdatePayloadSchema } from "@/features/cases/schemas";
+import {
+  CaseWithClientUpdatePayloadSchema,
+  type CaseWithClientUpdatePayloadInput,
+} from "@/features/cases/schemas";
 import type { ClientEditData } from "@/features/clients/queries";
 import { UserChips } from "@/features/users/components/UserChips/UserChips";
 import { UserSelect } from "@/features/users/components/UserSelect/UserSelect";
@@ -59,17 +61,15 @@ export function EditCaseModal({
     [users, assigneeIds, caseData.assignees],
   );
 
-  const { isPending, submitForm } = useModalForm<z.input<typeof CaseWithClientUpdatePayloadSchema>>(
-    {
-      submit: updateCaseWithClientAction,
-      onOpenChange,
-      onSuccess,
-      successMessage: "Case updated",
-      successDescription: "The case has been updated.",
-      failureMessage: "Failed to update case. Please try again.",
-      schema: CaseWithClientUpdatePayloadSchema,
-    },
-  );
+  const { isPending, submitForm } = useModalForm<CaseWithClientUpdatePayloadInput>({
+    submit: updateCaseWithClientAction,
+    onOpenChange,
+    onSuccess,
+    successMessage: "Case updated",
+    successDescription: "The case has been updated.",
+    failureMessage: "Failed to update case. Please try again.",
+    schema: CaseWithClientUpdatePayloadSchema,
+  });
 
   function handleDismiss() {
     if (isPending) return;

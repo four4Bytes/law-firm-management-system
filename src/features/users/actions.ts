@@ -1,7 +1,6 @@
 "use server";
 
 import { after } from "next/server";
-import { z } from "zod";
 
 import { logAudit } from "@/features/audit/mutations";
 import { CREATABLE_ROLES } from "@/features/users/constants";
@@ -37,6 +36,10 @@ import {
   DeactivateUserSchema,
   UpdateUserSchema,
   UserListQuerySchema,
+  type CreateUserInput,
+  type DeactivateUserInput,
+  type UpdateUserInput,
+  type UserListQueryInput,
 } from "./schemas";
 
 export async function getActiveUsersAction(): Promise<UserSummary[]> {
@@ -54,9 +57,7 @@ export async function touchLastSeenAction(): Promise<ActionStatusResponse> {
   }
 }
 
-export async function getUsersPaginatedAction(
-  params: z.input<typeof UserListQuerySchema>,
-): Promise<{
+export async function getUsersPaginatedAction(params: UserListQueryInput): Promise<{
   users: UserRow[];
   nextCursor: string | null;
 }> {
@@ -83,9 +84,7 @@ export async function checkDeveloperEmail(email: string): Promise<boolean> {
   return isDeveloperEmail(parsed.data.email);
 }
 
-export async function createUserAction(
-  payload: z.input<typeof CreateUserSchema>,
-): Promise<ActionStatusResponse> {
+export async function createUserAction(payload: CreateUserInput): Promise<ActionStatusResponse> {
   try {
     const session = await requirePermission("user.create");
 
@@ -141,9 +140,7 @@ export async function createUserAction(
   }
 }
 
-export async function updateUserAction(
-  payload: z.input<typeof UpdateUserSchema>,
-): Promise<ActionStatusResponse> {
+export async function updateUserAction(payload: UpdateUserInput): Promise<ActionStatusResponse> {
   try {
     const session = await requirePermission("user.update");
 
@@ -193,7 +190,7 @@ export async function updateUserAction(
 }
 
 export async function deactivateUserAction(
-  payload: z.input<typeof DeactivateUserSchema>,
+  payload: DeactivateUserInput,
 ): Promise<ActionDataResponse<{ selfDeactivated: boolean }>> {
   try {
     const session = await requirePermission("user.delete");

@@ -7,6 +7,7 @@ export const AuditLogListQuerySchema = z.object({
 });
 
 export type AuditLogListQueryPayload = z.infer<typeof AuditLogListQuerySchema>;
+export type AuditLogListQueryPayloadInput = z.input<typeof AuditLogListQuerySchema>;
 
 export const EntityActivityLogListQuerySchema = z.object({
   entityType: z.string().trim().min(1).max(100),
@@ -17,3 +18,6 @@ export const EntityActivityLogListQuerySchema = z.object({
 });
 
 export type EntityActivityLogListQueryPayload = z.infer<typeof EntityActivityLogListQuerySchema>;
+export type EntityActivityLogListQueryPayloadInput = z.input<
+  typeof EntityActivityLogListQuerySchema
+>;

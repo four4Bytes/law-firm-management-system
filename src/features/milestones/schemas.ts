@@ -34,3 +34,15 @@ export const MilestoneUpdatePayloadSchema = z.object({
   due_date: z.coerce.date(),
   status: requiredEnum(CaseMilestoneStatus, "Status"),
 });
+
+export type MilestoneId = z.infer<typeof MilestoneIdSchema>;
+export type MilestoneIdInput = z.input<typeof MilestoneIdSchema>;
+
+export type MilestoneListQuery = z.infer<typeof MilestoneListQuerySchema>;
+export type MilestoneListQueryInput = z.input<typeof MilestoneListQuerySchema>;
+
+export type MilestoneCreatePayload = z.infer<typeof MilestoneCreatePayloadSchema>;
+export type MilestoneCreatePayloadInput = z.input<typeof MilestoneCreatePayloadSchema>;
+
+export type MilestoneUpdatePayload = z.infer<typeof MilestoneUpdatePayloadSchema>;
+export type MilestoneUpdatePayloadInput = z.input<typeof MilestoneUpdatePayloadSchema>;

@@ -95,6 +95,23 @@ Key validation conventions (see `src/lib/validation/form-utils.ts`):
 | `positiveNumber(max, label)`   | Coerced positive number capped at max.                                       |
 | `nonNegativeInteger(label)`    | Integer >= 0.                                                                |
 
+### Schema-derived types
+
+Every exported Zod schema in a `schemas.ts` file exports two type aliases beside it:
+
+```ts
+export const CaseCreatePayloadSchema = z.object({ ... });
+export type CaseCreatePayload = z.infer<typeof CaseCreatePayloadSchema>;
+export type CaseCreatePayloadInput = z.input<typeof CaseCreatePayloadSchema>;
+```
+
+- The output alias is the parsed shape mutations receive after `safeParse()`. Keep an established output name when one
+  exists (`CaseCreatePayload`, `ClientData`); derive the name from `FooSchema` only when no alias exists yet.
+- The input alias appends `Input` to the output name. It describes the pre-parse shape accepted by Server Actions and
+  used as `useModalForm<TArgs>` in client forms. It is essential wherever a schema coerces or defaults a field
+  (`z.coerce.date()`, `z.coerce.number()`, `.default(...)`), because input and output types then differ.
+- `z.input<typeof ...>` and `z.infer<typeof ...>` are written only inside `schemas.ts`. Consumers import the aliases.
+
 **String hygiene** - All string parameters are `.trim().min(1)` with a `.max()` matching DB column limits. Whitespace-only values are rejected.
 
 **IDs** - Validated as `.uuid()` or `.cuid()`. Never cast from raw input via `as`.

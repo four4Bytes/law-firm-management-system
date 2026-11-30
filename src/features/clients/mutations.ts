@@ -1,10 +1,10 @@
 import type { TransactionClient } from "@/lib/infra/prisma";
 
-import type { EmbeddedClientData, EmbeddedClientUpdatePayload } from "./schemas";
+import type { ClientData, EmbeddedClientUpdatePayload } from "./schemas";
 
 export async function createEmbeddedClient(
   tx: TransactionClient,
-  data: EmbeddedClientData,
+  data: ClientData,
 ): Promise<{ id: string }> {
   const { name, email, phone_number, address } = data;
 

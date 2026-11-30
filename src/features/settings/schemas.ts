@@ -16,6 +16,7 @@ export const NotificationPreferencesSchema = z.object({
 });
 
 export type NotificationPreferencesPayload = z.infer<typeof NotificationPreferencesSchema>;
+export type NotificationPreferencesPayloadInput = z.input<typeof NotificationPreferencesSchema>;
 
 export const UpdateNotificationPreferencesSchema = NotificationPreferencesSchema.partial().refine(
   (data) => Object.keys(data).length > 0,
@@ -23,6 +24,9 @@ export const UpdateNotificationPreferencesSchema = NotificationPreferencesSchema
 );
 
 export type UpdateNotificationPreferencesPayload = z.infer<
+  typeof UpdateNotificationPreferencesSchema
+>;
+export type UpdateNotificationPreferencesPayloadInput = z.input<
   typeof UpdateNotificationPreferencesSchema
 >;
 
@@ -42,6 +46,7 @@ export const DeadlineReminderScheduleSchema = z.object({
 });
 
 export type DeadlineReminderSchedulePayload = z.infer<typeof DeadlineReminderScheduleSchema>;
+export type DeadlineReminderSchedulePayloadInput = z.input<typeof DeadlineReminderScheduleSchema>;
 
 export const UpdateDeadlineReminderScheduleSchema = DeadlineReminderScheduleSchema.partial().refine(
   (data) => Object.keys(data).length > 0,
@@ -49,5 +54,8 @@ export const UpdateDeadlineReminderScheduleSchema = DeadlineReminderScheduleSche
 );
 
 export type UpdateDeadlineReminderSchedulePayload = z.infer<
+  typeof UpdateDeadlineReminderScheduleSchema
+>;
+export type UpdateDeadlineReminderSchedulePayloadInput = z.input<
   typeof UpdateDeadlineReminderScheduleSchema
 >;

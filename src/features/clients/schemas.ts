@@ -14,13 +14,17 @@ export const ClientDataSchema = z.object({
   address: optionalText(500, "Address"),
 });
 
-export type EmbeddedClientData = z.infer<typeof ClientDataSchema>;
+export type ClientData = z.infer<typeof ClientDataSchema>;
+export type ClientDataInput = z.input<typeof ClientDataSchema>;
 
 export interface EmbeddedClientUpdatePayload {
   clientId: string;
-  client: EmbeddedClientData;
+  client: ClientData;
 }
 
 export const ClientIdSchema = z.object({
   clientId: z.uuid(),
 });
+
+export type ClientId = z.infer<typeof ClientIdSchema>;
+export type ClientIdInput = z.input<typeof ClientIdSchema>;

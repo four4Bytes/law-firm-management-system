@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { z } from "zod";
 
 import { logAudit } from "@/features/audit/mutations";
 import { getCaseAccessContext, getCaseAssigneeIds } from "@/features/cases/queries";
@@ -36,6 +35,10 @@ import {
   MilestoneIdSchema,
   MilestoneListQuerySchema,
   MilestoneUpdatePayloadSchema,
+  type MilestoneCreatePayloadInput,
+  type MilestoneIdInput,
+  type MilestoneListQueryInput,
+  type MilestoneUpdatePayloadInput,
 } from "./schemas";
 import {
   describeMilestoneNextSteps,
@@ -69,9 +72,7 @@ export async function getMilestoneRowByIdAction(
   };
 }
 
-export async function getMilestonesPaginatedAction(
-  params: z.input<typeof MilestoneListQuerySchema>,
-): Promise<{
+export async function getMilestonesPaginatedAction(params: MilestoneListQueryInput): Promise<{
   rows: MilestoneListRow[];
   nextCursor: string | null;
 }> {
@@ -89,7 +90,7 @@ export async function getMilestonesPaginatedAction(
 }
 
 export async function createMilestoneAction(
-  payload: z.input<typeof MilestoneCreatePayloadSchema>,
+  payload: MilestoneCreatePayloadInput,
 ): Promise<ActionDataResponse<{ id: string }>> {
   const session = await requireAuth();
 
@@ -146,7 +147,7 @@ export async function createMilestoneAction(
 }
 
 export async function updateMilestoneAction(
-  payload: z.input<typeof MilestoneUpdatePayloadSchema>,
+  payload: MilestoneUpdatePayloadInput,
 ): Promise<ActionStatusResponse> {
   const session = await requireAuth();
 
@@ -297,7 +298,7 @@ function mapMilestoneMutationError(error: unknown): ActionStatusResponse {
 }
 
 export async function deleteMilestoneAction(
-  payload: z.input<typeof MilestoneIdSchema>,
+  payload: MilestoneIdInput,
 ): Promise<ActionStatusResponse> {
   const session = await requireAuth();
 

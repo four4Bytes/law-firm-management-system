@@ -1,9 +1,6 @@
 # Notifications & Reminders
 
-> The current system implementation will be based on this document.
-> This is the initial notifications & reminders draft - all rules below are subject to change.
-
----
+This document is the canonical specification for notification and reminder behavior.
 
 ## 1. Overview
 
@@ -53,32 +50,36 @@ Only **active** users are eligible; recipients are per-event, not role-based ([s
 
 Fired by Server Actions in `after()` callbacks after the mutation succeeds (audited, non-blocking).
 
-> Creation and deletion of a record are audited, not announced - **except** the first assignment. When a record is created with assignees, those users are notified exactly as if they had been assigned later; the record's own creation/deletion and content-only edits dispatch nothing. Immediate notifications cover assignment changes (case/task/consultation, including at creation), status changes (case/consultation/milestone), and the Accepted→New Case consultation transition.
+Creation, deletion, and content-only edits dispatch nothing. Assignment at creation does dispatch,
+like any later assignment. Status-change messages state the move as `from <before> to <after>`. The
+actor is excluded from every notice in this section.
 
 ### Cases
 
-| Event                         | Recipients            | Type                | Notes                 |
-| ----------------------------- | --------------------- | ------------------- | --------------------- |
-| Case created - assignee added | Initial assignees     | `CaseAssigned`      | Actor always excluded |
-| Case updated - assignee added | Newly added assignees | `CaseAssigned`      | Actor always excluded |
-| Case status changed           | All case assignees    | `CaseStatusChanged` | Actor always excluded |
+| Event                         | Recipients            | Type                |
+| ----------------------------- | --------------------- | ------------------- |
+| Case created - assignee added | Initial assignees     | `CaseAssigned`      |
+| Case updated - assignee added | Newly added assignees | `CaseAssigned`      |
+| Case status changed           | All case assignees    | `CaseStatusChanged` |
 
-> Any status transition (incl. → `Closed`/`Settled`/`Terminated`) notifies; deletion and content-only edits dispatch nothing. Initial assignee assignment at creation dispatches (see table). The message states the change as `from <before> to <after>` (e.g. `from Open to Closed`). Actor always excluded.
+Any status transition notifies, including to `Closed`, `Settled`, and `Terminated`.
 
 ### Tasks (sub-data of Case)
 
-| Event                         | Recipients            | Type                | Notes                 |
-| ----------------------------- | --------------------- | ------------------- | --------------------- |
-| Task created - assignee added | Initial assignees     | `TaskAssigned`      | Actor always excluded |
-| Task updated - assignee added | Newly added assignees | `TaskAssigned`      | Actor always excluded |
-| Task updated - reviewer added | Newly added reviewer  | `TaskAssigned`      | Actor always excluded |
-| Task submitted (→ `InReview`) | All reviewers         | `TaskStatusChanged` | Actor always excluded |
-| Task completed (→ `Done`)     | All assignees         | `TaskStatusChanged` | Actor always excluded |
-| Task rejected (→ `Pending`)   | All assignees         | `TaskStatusChanged` | Actor always excluded |
+| Event                         | Recipients            | Type                |
+| ----------------------------- | --------------------- | ------------------- |
+| Task created - assignee added | Initial assignees     | `TaskAssigned`      |
+| Task updated - assignee added | Newly added assignees | `TaskAssigned`      |
+| Task updated - reviewer added | Newly added reviewer  | `TaskAssigned`      |
+| Task submitted (→ `InReview`) | All reviewers         | `TaskStatusChanged` |
+| Task completed (→ `Done`)     | All assignees         | `TaskStatusChanged` |
+| Task rejected (→ `Pending`)   | All assignees         | `TaskStatusChanged` |
 
-> Task status changes fire only on the review transitions - → `InReview` (all assignees done), → `Done` (all reviewers approved), → `Pending` (any reviewer rejected); deletion and content-only edits dispatch nothing. Initial assignee assignment at creation dispatches (see table). The message states the change as `from <before> to <after>` (e.g. `from InReview to Done`). Actor always excluded.
->
-> A user who is **both** an assignee and a reviewer on the same task receives a single `TaskAssigned` notification - the reviewer-added notice is suppressed when the recipient is already an assignee (and vice-versa). No duplicate delivery.
+Task status changes fire only on review transitions: → `InReview` (all assignees done), → `Done` (all
+reviewers approved), → `Pending` (any reviewer rejected).
+
+A user who is both assignee and reviewer on the same task receives one `TaskAssigned` notice. The
+reviewer-added notice is suppressed for an existing assignee, and vice versa.
 
 ### Milestones (sub-data of Case)
 
@@ -87,22 +88,26 @@ Fired by Server Actions in `after()` callbacks after the mutation succeeds (audi
 | Milestone status changed | All case assignees | `MilestoneStatusChanged`  |
 | Milestone rescheduled    | All case assignees | `MilestoneDueDateChanged` |
 
-> Any status transition (incl. → `Done`) notifies; creation, deletion, and content-only edits dispatch nothing. The message states the change as `from <before> to <after>` (e.g. `from Pending to Done`). A due-date change dispatches `MilestoneDueDateChanged` (own preference toggle) and re-arms reminders. Actor always excluded.
+Any status transition notifies, including → `Done`. A due-date change dispatches
+`MilestoneDueDateChanged` (own preference toggle) and re-arms reminders.
 
 ### Consultations
 
-| Event                                  | Recipients                 | Type                        | Notes                 |
-| -------------------------------------- | -------------------------- | --------------------------- | --------------------- |
-| Consultation created - assignee joined | Initial assignees          | `ConsultationAssigned`      | Actor always excluded |
-| Consultation updated - assignee joined | Newly added assignees      | `ConsultationAssigned`      | Actor always excluded |
-| Consultation status changed            | All consultation assignees | `ConsultationStatusChanged` | Actor always excluded |
-| Consultation rescheduled               | All consultation assignees | `ConsultationRescheduled`   | Actor always excluded |
+| Event                                  | Recipients                 | Type                        |
+| -------------------------------------- | -------------------------- | --------------------------- |
+| Consultation created - assignee joined | Initial assignees          | `ConsultationAssigned`      |
+| Consultation updated - assignee joined | Newly added assignees      | `ConsultationAssigned`      |
+| Consultation status changed            | All consultation assignees | `ConsultationStatusChanged` |
+| Consultation rescheduled               | All consultation assignees | `ConsultationRescheduled`   |
 
-> Any status transition (incl. → `Accepted`/`Completed`/`Rejected`) notifies; deletion and content-only edits dispatch nothing. Initial assignee assignment at creation dispatches (see table). The message states the change as `from <before> to <after>` (e.g. `from Scheduled to Accepted`). Actor always excluded. A booking-date change on a `Scheduled` consultation dispatches `ConsultationRescheduled` (own preference toggle) and re-arms reminders; booking edits are refused at any other status.
->
-> **Accepted = New Case:** accepting runs one atomic action - the consultation flips to `Accepted` and the case is created in the same transaction. The status-change notification fires on the transition; the case creation itself dispatches nothing (creation is audited, not announced). Cancelling the case modal changes nothing because the status never flipped.
->
-> **Single-notice rule:** each recipient gets at most one assignment notice per event.
+Any status transition notifies. A booking-date change on a `Scheduled` consultation dispatches
+`ConsultationRescheduled` and re-arms reminders. Booking edits are refused at other statuses.
+
+Accepting runs one atomic action: the consultation flips to `Accepted` and the case is created in the
+same transaction. The transition notifies; case creation is audited but does not notify. Cancelling
+the case modal changes nothing because the status never flipped.
+
+Each recipient gets at most one assignment notice per event.
 
 ---
 
@@ -186,8 +191,8 @@ All templates live in `src/lib/messaging/email-templates.ts`. Every dispatched t
 - Relative `actionUrl` values resolve against `APP_ORIGIN` (env, required for emails).
 - `MilestoneStatusChanged`, `TaskStatusChanged`, `CaseStatusChanged`, and `ConsultationStatusChanged` emails state the status transition (`from Pending to Done`) in the body.
 - All interpolated text is HTML-escaped.
-- Recipients without an email are skipped for the email channel (the in-app row is still gated by preferences - see Dispatch Pipeline).
-- Assignment, status-change, reschedule, and reminder notifications (`CaseAssigned`, `ConsultationAssigned`, `TaskAssigned`, `CaseStatusChanged`, `ConsultationStatusChanged`, `ConsultationRescheduled`, `TaskStatusChanged`, `MilestoneStatusChanged`, `MilestoneDueDateChanged`, `MilestoneDueSoon`/`Overdue`, `ConsultationReminder`/`Overdue`) respect the recipient's `UserSettings` toggles/frequency edited at `/settings` - opted-out users receive neither the in-app row nor the email (channels always in sync).
+- Recipients without an email are skipped for the email channel. In-app delivery still follows the
+  preference gate in [Dispatch pipeline](#2-dispatch-pipeline).
 
 ---
 
@@ -212,10 +217,9 @@ All templates live in `src/lib/messaging/email-templates.ts`. Every dispatched t
 
 ---
 
-## 10. Failure & Resilience Semantics
+## 10. Failure & resilience
 
-1. **Scheduled failure** - the record stays eligible for the next run (no lost reminders; possible retry next day).
-2. **Email failure** - never blocks other recipients or the in-app row (logged only, no retry queue); a failed/absent email plus a pruned row means the notification is gone.
-3. **Phase isolation** - prune, milestones, and consultations each run in their own try/catch.
-4. **Once-per-day claim** - an optimistic, per-record guard run **before** dispatch; concurrent runs at most deliver once, a crashed run delays to the next cycle, never duplicates.
-5. **Developer accounts** - seeded/deactivated accounts are bootstrap-only and get no special notification behavior.
+See [Failure semantics](#failure-semantics) and [Retention](#6-retention-cleanup) for the exact
+rules. In short: a failed scheduled run leaves the record eligible, email failures never block the
+in-app row, and each phase runs in its own `try/catch`. Seeded and deactivated Dev accounts are
+bootstrap-only and get no special notification behavior.

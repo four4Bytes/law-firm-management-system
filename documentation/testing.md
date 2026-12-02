@@ -1,12 +1,13 @@
 # Testing Guide
 
-Conventions for the test suite (`AGENTS.md` holds the normative rules; this doc shows how to apply them).
+Rules for the Vitest suite. [AGENTS.md](../AGENTS.md) §11 points here.
 
 ## Layout
 
-- Tests live in `__tests__/` next to the code they cover: `src/features/users/__tests__/queries.test.ts`.
-- `*.test.ts` for logic, `*.test.tsx` for components.
-- Shared helpers live in `src/test-utils/` (`fixtures.ts` for rows, `test-setup.ts` for auth). That directory is matched by no test glob and is exempt from the `src/lib/` TSDoc rule.
+- Tests live in `__tests__/` next to the code: `src/features/users/__tests__/queries.test.ts`.
+- Use `*.test.ts` for logic and `*.test.tsx` for components.
+- Shared helpers live in `src/test-utils/`: `fixtures.ts` for rows, `test-setup.ts` for auth. No test
+  glob matches this directory, and it is exempt from the `src/lib/` TSDoc rule.
 
 ## Structure
 
@@ -14,12 +15,12 @@ One `describe` per exported unit, one `it` per behavior:
 
 ```ts
 describe("deactivateUserAction", () => {
-  it("returns an error when deactivating the last active Admin/Dev", ...)
-  it("deactivates a regular user successfully", ...)
+  it("returns an error when deactivating the last active Admin/Dev", ...);
+  it("deactivates a regular user successfully", ...);
 });
 ```
 
-When only the inputs vary but the behavior is identical, collapse with `it.each` instead of copying the body:
+When only inputs vary, use `it.each` instead of copying the body:
 
 ```ts
 it.each([
@@ -28,9 +29,9 @@ it.each([
 ])("denies $field for $role", async ({ role, field }) => { ... });
 ```
 
-## Fixtures first
+## Fixtures
 
-Never define local row factories. Build rows from `src/test-utils/fixtures.ts`, typed off the Prisma models:
+Build rows from `src/test-utils/fixtures.ts`. Never define local row factories.
 
 ```ts
 import { mockUser } from "@/test-utils/fixtures";
@@ -40,7 +41,7 @@ vi.mocked(prisma.user.findMany).mockResolvedValue([
 ]);
 ```
 
-Relational (query-result) shapes rebase on the shared row via spread:
+Rebase relational shapes on the shared row with a spread:
 
 ```ts
 const mockCase = (overrides: Record<string, unknown> = {}) => ({
@@ -51,12 +52,12 @@ const mockCase = (overrides: Record<string, unknown> = {}) => ({
 });
 ```
 
-Override defaults in the wrapper only when a test depends on the value (e.g. a test asserting `entity_id: "550e8400-..."` keeps that default explicitly). When shared defaults change, the suite tells you which expectations were coupled to them - update the expectation, not the fixture.
+Override defaults only when the test depends on the value. When shared defaults change, update the
+expectations, not the fixture.
 
 ## Sessions
 
-Set auth state only via `setupAuth(...)` or `setupAuthError(...)`. Never inline session literals per
-test:
+Set auth state with `setupAuth(...)` or `setupAuthError(...)`. Never inline session literals.
 
 ```ts
 import { mockSessionUser } from "@/test-utils/fixtures";
@@ -74,7 +75,9 @@ it("updates the session user's last seen timestamp", async () => {
 });
 ```
 
-`vi.mock("@/lib/auth-guards", ...)` stays per file - Vitest hoists `vi.mock` above imports, so the declaration cannot be centralized. Only the rows and the setup calls are shared. `setupAuth` tolerates files that mock `requireAuth` alone (it drives `requirePermission` only when the mock provides it).
+Keep `vi.mock("...", ...)` in each file. Vitest hoists `vi.mock` above imports, so the declaration
+cannot be centralized. Only rows and setup calls are shared. `setupAuth` tolerates files that mock
+`requireAuth` alone; it drives `requirePermission` only when the mock provides it.
 
 ## Mocking Prisma
 
@@ -84,14 +87,18 @@ vi.mock("@/lib/prisma", () => ({
 }));
 ```
 
-Declare only the methods the file exercises. Reset in `beforeEach` (`vi.clearAllMocks()`); file-specific stub defaults (e.g. `findMany → []`) stay in the test file next to the behavior they support.
+Declare only the methods the file uses. Reset with `vi.clearAllMocks()` in `beforeEach`. Keep
+file-specific stub defaults next to the behavior they support.
 
 ## Assertions
 
-- Prefer exact `toEqual` shapes for mapped rows - they pin the query contract.
-- `toMatchObject` is acceptable for passthrough reads (e.g. `getNoteById`) where the query selects a subset.
-- Never assert mock call order unless ordering is the contract. Assert outcomes: return values and the enlisted side effects.
-- No `as any`, no `as never`, no `Record<string, unknown>` wrappers around rows. If a mock doesn't typecheck, suspect the query boundary first: a leaking non-plain type (e.g. `Decimal` instead of `number`) is a production bug, not a test problem. Fix the query so the mock can be truthful.
+- Prefer exact `toEqual` shapes for mapped rows. They pin the query contract.
+- `toMatchObject` is fine for passthrough reads such as `getNoteById`, where the query selects a
+  subset.
+- Never assert mock call order unless ordering is the contract. Assert return values and side effects.
+- Do not use `as any`, `as never`, or `Record<string, unknown>` wrappers around rows. If a mock does
+  not typecheck, suspect the query boundary first. A leaking non-plain type such as `Decimal` instead
+  of `number` is a production bug. Fix the query.
 
 ## Timers
 
@@ -109,8 +116,9 @@ it("boundary is offline", async () => {
 });
 ```
 
-Never file-global timer state (`afterEach(useRealTimers)` to clean up someone else's fakes is a smell - scope the fakes instead).
+Do not use file-global timer state. Cleaning up someone else's fakes in `afterEach` is a smell.
 
 ## What not to test
 
-Re-exports, framework behavior, and one-line pass-throughs. Every `it` must assert a distinct behavior - a test that can only fail if Vitest itself breaks is coverage theater.
+Do not test re-exports, framework behavior, or one-line pass-throughs. Every `it` must assert a
+distinct behavior. A test that can only fail when Vitest breaks is coverage theater.

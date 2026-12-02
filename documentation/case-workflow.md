@@ -57,7 +57,7 @@ New case (always Open)
 | `changeCaseStatusAction`                          | auth → Zod → not-found → `case.update` permission (throwing) → transition gate | audit `case.status_changed` (`from → to`); `CaseStatusChanged` to assignees; reason (if any) saved as a `Note` in the same transaction |
 | `deleteCaseAction`                                | auth → Zod → not-found → `case.delete` permission                              | audit `case.deleted`; documents purged; `P2025` maps to not-found                                                                      |
 
-Guards use the throwing helpers inside the `try` block; `toActionResponse` maps `ForbiddenError`/`UnauthorizedError` to the standard envelopes. A linked consultation (`source_consultation_id`) must exist, be `Completed`/`Accepted`, and share the case's client (`checkConsultationLink`).
+Guards, envelopes, and toasts follow the shared rules in [AGENTS.md](../AGENTS.md) §7–8. A linked consultation (`source_consultation_id`) must exist, be `Completed`/`Accepted`, and share the case's client (`checkConsultationLink`).
 
 ## 5. Closing flow
 
@@ -65,7 +65,7 @@ Guards use the throwing helpers inside the `try` block; `toActionResponse` maps 
 
 ## 6. UI
 
-- **Workflow buttons** (`CaseWorkflowActions`): ghost icon buttons from the matrix - gavel (close), handshake (settle), ban (terminate), rotate (reopen). Empty states render `null`. Never permission-gated client-side; denials surface via toast. `title` + `aria-label`; disabled while pending.
+- **Workflow buttons** (`CaseWorkflowActions`): ghost icon buttons from the matrix - gavel (close), handshake (settle), ban (terminate), rotate (reopen). Empty states render `null`. Buttons have `title` + `aria-label` and disable while pending. Per-record actions are never gated client-side.
 - **Modals**: `AddCaseModal` and `CreateCaseFromConsultationModal` have no status select (always `Open`); `EditCaseModal` has no status control; shared `DecisionModal` per outcome + reopen `ConfirmDialog`; delete `ConfirmDialog` (existing copy).
 - **Table/detail**: `StatusBadge` display only (`Open` info, `Closed` done, `Settled` info, `Terminated` danger); no status select anywhere.
 

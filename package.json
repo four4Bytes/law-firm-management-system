@@ -57,7 +57,7 @@
     "@storybook/addon-a11y": "^10.6.1",
     "@storybook/addon-docs": "^10.6.2",
     "@storybook/addon-vitest": "^10.6.3",
-    "@storybook/nextjs-vite": "^10.6.1",
+    "@storybook/nextjs-vite": "^10.6.9",
     "@types/node": "^26.1.1",
     "@types/pg": "^8.21.0",
     "@types/react": "^19.2.17",

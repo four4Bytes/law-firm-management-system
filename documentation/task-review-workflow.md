@@ -159,7 +159,7 @@ Review comments are task `Note`s (`task_id`). `[+] Add Note` in edit opens `AddN
 - **Reviewer or creator:** `Reopen task` (confirm), shown only while `Done`. The confirm states both resets.
 - **Creator:** `Delete task` (confirm) at any status - replaces the old status select. No `Pending`/`Cancelled` options.
 
-All controls call server actions that re-derive status inside a `FOR UPDATE` transaction. Row actions in the table (View / Edit / Delete) are always rendered; server returns a toast if not allowed.
+All controls call server actions that re-derive status inside a `FOR UPDATE` transaction. Row actions (View / Edit / Delete) are always rendered; the server returns a toast when an action is denied.
 
 ## 7. Data Model
 

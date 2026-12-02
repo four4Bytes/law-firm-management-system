@@ -51,7 +51,7 @@ Status workflows share three primitives so every record behaves the same:
 
 - `src/components/ui/WorkflowButtons/` - presentational icon buttons (`title` + `aria-label`, disabled while pending, renders `null` when empty). Features compute the button list from their matrix.
 - `src/components/ui/DecisionModal/` - confirm dialog with optional reason field; takes a `reasonSchema` for validation. One component for consultation reject/cancel and case close/settle/terminate.
-- `src/lib/useStatusWorkflow.ts` - pending flag plus `runWorkflowTask` / `applyChange` toast lifecycle for detail pages. Callers own routing and modal state.
+- `src/lib/hooks/useStatusWorkflow.ts` - pending flag plus `runWorkflowTask` / `applyChange` toast lifecycle for detail pages. Callers own routing and modal state.
 
 ## 6. Per-entity details
 

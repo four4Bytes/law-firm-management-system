@@ -78,7 +78,7 @@ New consultation (Scheduled | Completed*)
 | `acceptConsultationWithCaseAction`                                | auth → Zod → not-found → `consultation.update` permission → `case.create` permission → duplicate → status (`Completed`/`Accepted`)                      | audit `consultation.accepted` + `case.created`; `ConsultationStatusChanged` to consultation assignees; `CaseAssigned` to case assignees                                          |
 | `deleteConsultationAction`                                        | auth → Zod → not-found → `consultation.delete` permission                                                                                               | audit `consultation.deleted`; documents purged from storage; linked case **kept, FK set to NULL** (`onDelete: SetNull`)                                                          |
 
-Guards use the throwing helpers (`requireAuth`, `requirePermission`, `requireConsultationPermission`) inside the `try` block; `toActionResponse` maps `ForbiddenError`/`UnauthorizedError` to the standard envelopes. Write failures return `ActionStatusResponse` envelopes surfaced as toasts; reads throw to the error boundary. Unknown failures are sanitized (`Failed to <operation> / Something went wrong…`); `P2025` on delete maps to not-found (deleted-between-check race). The reason note inherits the status-change gate, which is equal-or-stricter than `note.create` for every role ([RBAC](./RBAC.md)).
+Guards, envelopes, and toasts follow the shared rules in [AGENTS.md](../AGENTS.md) §7–8. `P2025` on delete maps to not-found (deleted-between-check race). The reason note inherits the status-change gate, which is equal-or-stricter than `note.create` for every role ([RBAC](./RBAC.md)).
 
 ## 5. Accept → case flow (atomic)
 
@@ -91,7 +91,7 @@ Guards use the throwing helpers (`requireAuth`, `requirePermission`, `requireCon
 
 ## 6. UI
 
-- **Workflow buttons** (`ConsultationWorkflowActions`): ghost icon buttons rendered from the matrix - check (complete), gavel (accept), X (reject), ban (cancel), calendar (rebook on `Cancelled`), accept again on orphan `Accepted`. Terminal statuses with a case render nothing. Buttons are never permission-gated client-side (per-record actions stay rendered per repo convention; denials surface via toast); coarse `can()` gating applies only to the Add button. All icon buttons carry `title` + `aria-label`; all disable while pending.
+- **Workflow buttons** (`ConsultationWorkflowActions`): ghost icon buttons rendered from the matrix - check (complete), gavel (accept), X (reject), ban (cancel), calendar (rebook on `Cancelled`), accept again on orphan `Accepted`. Terminal statuses with a case render nothing. All icon buttons carry `title` + `aria-label` and disable while pending. Per-record actions are never gated client-side; only the Add button uses coarse `can()` gating.
 - **Confirms**: complete (meeting held?), reject/cancel (with optional reason → saved as a `Note`), reschedule (old → new + notify/restart warning), delete (existing copy). The cancel-confirm button reads "Cancel consultation" so it never duplicates the dismiss "Cancel".
 - **Table**: `Scheduled` rows past their booking show a warning "Overdue" badge beside the date (display only; scheduler notifications unchanged).
 - **Toasts**: every failure carries title + description (`toastActionError` passthrough); network-level throws use "refresh the page and try again" fallbacks.

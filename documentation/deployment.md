@@ -162,11 +162,10 @@ just prod-reset    # Hard reset
 
 Uses `docker-compose.prod.yml` with `.env.prod` environment variables.
 
-## Vercel Deployment
+## Vercel deployment
 
-The sidebar displays the app version via `NEXT_PUBLIC_APP_VERSION`, resolved at build time from the `NEXT_PUBLIC_APP_VERSION` build arg (CalVer tag injected by CI via `needs.release.outputs.version`) with a fallback to `package.json` version (`next.config.ts:5`).
-
-Optionally, override the version at deploy time by setting `NEXT_PUBLIC_APP_VERSION` in the Vercel project dashboard.
+Set `NEXT_PUBLIC_APP_VERSION` in the Vercel project dashboard to override the build-time version.
+Resolution order: [App version](./architecture.md#app-version).
 
 ## Storage Encryption
 
@@ -197,80 +196,37 @@ aws --endpoint-url http://localhost:9000 s3api get-bucket-encryption --bucket la
 aws --endpoint-url http://localhost:9000 s3api head-object --bucket law-firm-files --key OBJECT_KEY
 ```
 
-## Scheduled Reminder System
+## Scheduled reminders
 
-> The full behavior (recipients, windows, claim/suppress semantics, retention) is specified in [Notifications & Reminders](./notifications.md). This section covers deployment concerns only.
+Behavior (recipients, windows, claim/suppress, retention) is in
+[Notifications & Reminders](./notifications.md) §5. Environment variables are in
+[Getting Started](./getting-started.md#environment-variables-env).
 
-### How it works
+Docker and self-hosted deployments use `node-cron` in `src/instrumentation.ts`. Vercel uses the
+`vercel.json` crons config and sends `GET /api/cron/reminders` with
+`Authorization: Bearer <CRON_SECRET>`. Add `CRON_SECRET` (generate it with `openssl rand -hex 32`)
+in the Vercel dashboard, then deploy with `vercel --prod`.
 
-The job calls `runReminderCheck()` in `src/features/reminders/scheduler.ts` daily - all behavioral rules (recipients, windows, claim/suppress semantics, retention) live in the spec linked above. This section only covers the operational setup required to run it.
-
-### Trigger mechanism
-
-| Deployment                    | Trigger                                 | Details                                                                                   |
-| ----------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Docker (local or self-hosted) | `node-cron` in `src/instrumentation.ts` | Runs on schedule inside the long-lived Next.js process (guarded by `process.env.VERCEL`). |
-| Vercel (serverless)           | Vercel Cron Jobs                        | Scheduled via `vercel.json` crons config. Sends `GET /api/cron/reminders`.                |
-
-### Environment variables
-
-| Variable                      | Required       | Default       | Description                                                                                                                                              |
-| ----------------------------- | -------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DEFAULT_REMINDER_DAYS`       | No             | `3`           | Global fallback when a milestone/consultation has no per-record `reminder_days` set                                                                      |
-| `NOTIFICATION_RETENTION_DAYS` | No             | `90`          | Delete Notification rows older than this many days (runs with the daily job)                                                                             |
-| `APP_TIMEZONE`                | No             | `Asia/Manila` | IANA timezone for server-side date/time formatting, the reminder day boundary, and the self-hosted cron trigger (set to any IANA zone for worldwide use) |
-| `CRON_SECRET`                 | Yes (all envs) | -             | Shared secret for authenticating cron requests. Generate with `openssl rand -hex 32`. Add to Vercel Environment Variables.                               |
-
-### Setting up with Vercel Cron Jobs
-
-1. **Create `vercel.json`** in the project root with the cron job definition:
-
-   ```json
-   {
-     "crons": [
-       {
-         "path": "/api/cron/reminders",
-         "schedule": "0 16 * * *"
-       }
-     ]
-   }
-   ```
-
-2. **Generate a `CRON_SECRET`** (if you don't have one):
-
-   ```bash
-   openssl rand -hex 32
-   ```
-
-3. **Add it to Vercel** - Project Dashboard → Settings → Environment Variables → add `CRON_SECRET`.
-
-4. **Deploy** - `vercel --prod`. Vercel automatically registers the cron and sends the `Authorization: Bearer <CRON_SECRET>` header on each invocation.
-
-With the default `APP_TIMEZONE=Asia/Manila`, the cron runs daily at **app-timezone midnight**. Vercel interprets the schedule in **UTC**, so the expression is written as the UTC instant that equals local midnight: `0 16 * * *` is 16:00 UTC, which is 00:00 the next day in `Asia/Manila`. This matches the self-hosted `node-cron` in `src/instrumentation.ts`, which schedules `0 0 * * *` with `timezone: getAppTimeZone()`.
-
-**Changing `APP_TIMEZONE` requires updating `vercel.json` too.** The UTC offset is baked into each schedule, so offset changes may require changing the UTC hour and/or minute (and the weekday for a weekly job). A fixed Vercel schedule cannot maintain local midnight year-round in a timezone with DST; update `vercel.json` and redeploy whenever the offset changes. `vercel.json` cannot hold comments, so this table records the conversion:
+Vercel interprets cron schedules as UTC. Convert the app-timezone trigger to UTC in `vercel.json`;
+the self-hosted `node-cron` uses `0 0 * * *` with `timezone: getAppTimeZone()`. Changing
+`APP_TIMEZONE` requires editing `vercel.json` and redeploying. `vercel.json` cannot hold comments,
+so the conversion is recorded here:
 
 | Job          | Local time (`Asia/Manila`) | `vercel.json` expression | UTC instant    |
 | ------------ | -------------------------- | ------------------------ | -------------- |
 | `reminders`  | 00:00 daily                | `0 16 * * *`             | 16:00 daily    |
 | `storage-gc` | 03:00 Sunday               | `0 19 * * 6`             | 19:00 Saturday |
 
-To adjust the cadence, update the `schedule` field in `vercel.json` and redeploy. See [Dates & timezones](./dates-and-timezones.md) for the general rule.
+See [Dates & timezones](./dates-and-timezones.md) for the general rule.
 
 ## Storage Garbage Collection Sweep
 
 The storage GC job deletes orphaned S3 objects that no longer reference a `Document` row in the database. It is invoked via `GET /api/cron/storage-gc` and uses the same `CRON_SECRET` bearer authentication as the reminders cron.
 
-### Trigger mechanism
-
-| Deployment                    | Trigger                                  | Details                                                                     |
-| ----------------------------- | ---------------------------------------- | --------------------------------------------------------------------------- |
-| Docker (local or self-hosted) | External scheduler (cron, systemd, etc.) | Call `GET /api/cron/storage-gc` on your desired schedule (e.g., weekly).    |
-| Vercel (serverless)           | Vercel Cron Jobs                         | Scheduled via `vercel.json` crons config. Sends `GET /api/cron/storage-gc`. |
-
-### Environment variables
-
-Uses the same `CRON_SECRET` as the reminders cron.
+Vercel uses the `vercel.json` cron below; it calls `GET /api/cron/storage-gc` with `CRON_SECRET`
+bearer authentication, the same secret as the reminders cron. Docker and self-hosted deployments run
+the sweep in-process via `node-cron` in `src/instrumentation.ts` (`STORAGE_GC_CRON_SCHEDULE`, default
+`0 3 * * 0` in the app timezone). Do not also schedule the HTTP endpoint on those deployments.
 
 ### Setting up with Vercel Cron Jobs
 
@@ -293,12 +249,11 @@ Add the storage-gc path to your `vercel.json`:
 
 The example above runs the GC sweep weekly on **Sunday at 03:00 `Asia/Manila`** - 19:00 UTC on Saturday, after the daily reminders job. Adjust the schedule to suit your retention needs, keeping the UTC conversion in mind.
 
-### Setting up with self-hosted cron
+### Manual invocation
 
-Set the external scheduler's timezone to UTC. For a cron implementation that supports `CRON_TZ`, use this entry to call the endpoint with the bearer token:
+The endpoint is also available for a one-off sweep. Use this only for manual runs; self-hosted
+deployments already have the in-process schedule above.
 
 ```bash
-# Example: weekly at 03:00 Asia/Manila on Sunday (19:00 UTC Saturday)
-CRON_TZ=UTC
-0 19 * * 6 curl --fail --silent --show-error -H "Authorization: Bearer ${CRON_SECRET}" https://your-domain/api/cron/storage-gc
+curl --fail --silent --show-error -H "Authorization: Bearer ${CRON_SECRET}" https://your-domain/api/cron/storage-gc
 ```

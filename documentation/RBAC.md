@@ -1,8 +1,7 @@
 # Role-Based Access Control (RBAC)
 
-> The current system implementation will be based on this document.
-
-> This is the initial RBAC draft - all permissions and rules below are subject to change.
+The matrix in `src/lib/security/rbac.ts` is the implementation. This document is its canonical
+description.
 
 ## Roles
 

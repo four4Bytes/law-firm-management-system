@@ -11,7 +11,7 @@ export const NoteCreatePayloadSchema = z
     task_id: z.uuid().nullable().optional(),
   })
   .refine((data) => exactlyOneOf(data, ["case_id", "consultation_id", "task_id"]), {
-    message: "Provide exactly one of case_id, consultation_id, or task_id",
+    error: "Provide exactly one of case_id, consultation_id, or task_id",
   });
 
 export const NoteUpdatePayloadSchema = z.object({

@@ -23,7 +23,7 @@ export const UserRoleFilterParamSchema = enumFilterParamSchema(Object.values(Rol
 
 const CreatableRoleSchema = requiredEnum(Role, "Role").refine(
   (r) => (CREATABLE_ROLES as readonly Role[]).includes(r),
-  { message: "Role is not creatable" },
+  { error: "Role is not creatable" },
 );
 
 export const CreateUserSchema = z.object({

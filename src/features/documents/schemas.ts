@@ -16,7 +16,7 @@ export const DocumentListQuerySchema = z
     sort: SortQuerySchema.optional(),
   })
   .refine((data) => exactlyOneOf(data, ["caseId", "consultationId", "taskId"]), {
-    message: "Provide exactly one of caseId, consultationId, or taskId",
+    error: "Provide exactly one of caseId, consultationId, or taskId",
   });
 
 export const DocumentUploadPayloadSchema = z
@@ -27,10 +27,10 @@ export const DocumentUploadPayloadSchema = z
     task_id: z.uuid().nullable().optional(),
   })
   .refine((data) => exactlyOneOf(data, ["case_id", "consultation_id", "task_id"]), {
-    message: "Provide exactly one of case_id, consultation_id, or task_id",
+    error: "Provide exactly one of case_id, consultation_id, or task_id",
   })
   .refine((data) => isAcceptedFileExtension(data.file_name), {
-    message: "Unsupported file type",
+    error: "Unsupported file type",
     path: ["file_name"],
   });
 
@@ -38,7 +38,7 @@ export const DocumentConfirmPayloadSchema = z
   .object({
     file_name: requiredText(500, "File name"),
     file_size: z.coerce.number().int().positive().max(getAppMaxUploadBytes(), {
-      message: "File is larger than the maximum upload size",
+      error: "File is larger than the maximum upload size",
     }),
     file_path: requiredText(1000, "File path"),
     case_id: z.uuid().nullable().optional(),
@@ -46,10 +46,10 @@ export const DocumentConfirmPayloadSchema = z
     task_id: z.uuid().nullable().optional(),
   })
   .refine((data) => exactlyOneOf(data, ["case_id", "consultation_id", "task_id"]), {
-    message: "Provide exactly one of case_id, consultation_id, or task_id",
+    error: "Provide exactly one of case_id, consultation_id, or task_id",
   })
   .refine((data) => isAcceptedFileExtension(data.file_name), {
-    message: "Unsupported file type",
+    error: "Unsupported file type",
     path: ["file_name"],
   });
 

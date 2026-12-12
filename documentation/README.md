@@ -3,7 +3,7 @@
 | Document                                            | Covers                                                      |
 | --------------------------------------------------- | ----------------------------------------------------------- |
 | [Getting Started](./getting-started.md)             | Setup and dev server                                        |
-| [Developer Environment](./developer-environment.md) | Nix + direnv on Windows, Linux, macOS                       |
+| [Developer Environment](./developer-environment.md) | Optional Nix + direnv on Windows, Linux, macOS              |
 | [Architecture](./architecture.md)                   | Stack, layout, data flow                                    |
 | [Models](./models.md)                               | Entities, fields, enums (mirror of `schema.prisma`)         |
 | [Security](./security.md)                           | Auth, validation, action security, uploads, audit           |

@@ -159,7 +159,7 @@ export function positiveNumber(max: number, label: string) {
  */
 export function nonNegativeInteger(label: string) {
   return z
-    .number({ message: `${label} must be a number` })
+    .number({ error: `${label} must be a number` })
     .int(`${label} must be a whole number`)
     .min(0, `${label} must be 0 or greater`);
 }
@@ -221,7 +221,7 @@ export function phoneNumberText(label = "Phone number"): z.ZodString {
 export function uniqueUuidArray(label: string): z.ZodArray<z.ZodUUID> {
   return z
     .array(z.uuid())
-    .refine((ids) => new Set(ids).size === ids.length, { message: `${label}s must be unique` });
+    .refine((ids) => new Set(ids).size === ids.length, { error: `${label}s must be unique` });
 }
 
 /**

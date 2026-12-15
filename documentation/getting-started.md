@@ -1,24 +1,17 @@
 # Getting Started
 
-## Choose your setup
+## Prerequisites
 
-**Recommended: Nix.** Follow the [Developer Environment Setup](./developer-environment.md) guide first. On Windows it includes WSL; on Linux/macOS, skip that step. `flake.nix` + `flake.lock` pin everything below, so you skip manual installs and secrets tooling just works.
+Install these on your machine:
 
-**Without Nix (any OS, including native Windows):** install everything yourself:
+- Node.js 22+
+- pnpm 11.10.0
+- Git
+- OpenSSL
+- Docker + Docker Compose (local Postgres, SeaweedFS, and Mailpit)
+- just, sops, and age (task runner and secrets tooling)
 
-- Node.js 22+, pnpm 11.10.0, Git, OpenSSL
-- Docker + Docker Compose (for local Postgres, SeaweedFS & Mailpit)
-- just + sops + age (task runner and secret tooling)
-
-On native Windows use Git Bash, not PowerShell (install Git for Windows first).
-
-Enter the pinned shell (Nix only - skip this if you installed manually):
-
-```bash
-direnv allow          # via .envrc + nix-direnv, keeps your shell (recommended)
-# or
-nix develop -c $SHELL # without direnv; bare `nix develop` spawns bash
-```
+On native Windows use Git Bash, not PowerShell. Install Git for Windows first.
 
 ## Setup
 
@@ -27,24 +20,36 @@ nix develop -c $SHELL # without direnv; bare `nix develop` spawns bash
 git clone https://github.com/four4Bytes/law-firm-management-system.git
 cd law-firm-management-system
 
-# 2. Nix only: enter the dev shell (see above)
-direnv allow  # or: nix develop -c $SHELL
-
-# 3. Install + env
+# 2. Install + env
 pnpm install
 just secrets-decrypt   # needs the age key - see ./secrets.md
 # Without the age key: cp .env.example .env && cp .env.dev.example .env.dev
 
-# 4. Start infra and DB
+# 3. Start infra and DB
 just dev-up
 pnpm prisma:migrate
 pnpm prisma:seed
 
-# 5. Start dev server
+# 4. Start dev server
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Mailpit at [http://localhost:8025](http://localhost:8025). SeaweedFS filer (file browser) at [http://localhost:8888](http://localhost:8888).
+Open [http://localhost:3000](http://localhost:3000). Mailpit at [http://localhost:8025](http://localhost:8025).
+SeaweedFS filer (file browser) at [http://localhost:8888](http://localhost:8888).
+
+## Optional: pinned environment with Nix
+
+If you would rather not install and version the tools above, `flake.nix` and `flake.lock` provide a pinned shell
+with Node, pnpm, Prisma, OpenSSL, Git, jq, just, sops, age, and the Docker CLI. Follow [Developer
+Environment](./developer-environment.md), then enter the shell before running the Setup steps:
+
+```bash
+direnv allow          # via .envrc + nix-direnv, keeps your shell
+# or
+nix develop -c $SHELL # without direnv; bare `nix develop` spawns bash
+```
+
+The Nix shell still needs a Docker engine: Docker Desktop on Windows/macOS, or your distro's engine on Linux.
 
 ## Environment Files
 
@@ -56,9 +61,11 @@ Open [http://localhost:3000](http://localhost:3000). Mailpit at [http://localhos
 | `.env.staging`                                            | Copy-paste source for the Vercel testing project        | Staging app variables (Neon + B2)    |
 | `.env.example` / `.env.dev.example` / `.env.prod.example` | - (templates for key-less setup)                        |                                      |
 
-The gitignored `.env*` files are materialized from committed sops ciphertext (`secrets/*.enc.*`) via `just secrets-decrypt` - see [Secrets](./secrets.md).
+The gitignored `.env*` files are materialized from committed sops ciphertext (`secrets/*.enc.*`) via `just
+secrets-decrypt` - see [Secrets](./secrets.md).
 
-`.env.prod` is combined because in production the Next.js app runs inside a container and receives its runtime environment from that same file.
+`.env.prod` is combined because in production the Next.js app runs inside a container and receives its runtime
+environment from that same file.
 
 ## Environment Variables (.env)
 

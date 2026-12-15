@@ -14,7 +14,7 @@
 | Validation | Zod                                            | Boundary validation                                          |
 | Quality    | ESLint (flat config), Prettier, Husky          | Formatting, linting, commit hooks                            |
 | Testing    | Vitest, Playwright, Storybook 10               | Unit, browser, component development                         |
-| Infra      | Docker Compose, Nix flake, just                | Local services, pinned toolchain, tasks                      |
+| Infra      | Docker Compose, just, optional Nix flake       | Local services, tasks, optional pinned toolchain             |
 | CI/CD      | GitHub Actions, Dependabot                     | Checks, CalVer release, Docker image                         |
 
 ## Directory layout

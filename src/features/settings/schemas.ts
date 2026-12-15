@@ -20,7 +20,7 @@ export type NotificationPreferencesPayloadInput = z.input<typeof NotificationPre
 
 export const UpdateNotificationPreferencesSchema = NotificationPreferencesSchema.partial().refine(
   (data) => Object.keys(data).length > 0,
-  { message: "At least one preference must be provided" },
+  { error: "At least one preference must be provided" },
 );
 
 export type UpdateNotificationPreferencesPayload = z.infer<
@@ -50,7 +50,7 @@ export type DeadlineReminderSchedulePayloadInput = z.input<typeof DeadlineRemind
 
 export const UpdateDeadlineReminderScheduleSchema = DeadlineReminderScheduleSchema.partial().refine(
   (data) => Object.keys(data).length > 0,
-  { message: "At least one preference must be provided" },
+  { error: "At least one preference must be provided" },
 );
 
 export type UpdateDeadlineReminderSchedulePayload = z.infer<

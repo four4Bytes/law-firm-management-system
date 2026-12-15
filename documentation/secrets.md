@@ -23,10 +23,11 @@ File naming follows the sops convention: `.enc` goes **before** the real extensi
 
 ## Onboarding (new machine)
 
-Works anywhere `just` + `sops` + `age` exist - Nix provides them ([Getting Started](./getting-started.md#choose-your-setup)).
+Works anywhere `just` + `sops` + `age` exist. Install them manually ([Getting
+Started](./getting-started.md#prerequisites)) or use the optional [Nix environment](./developer-environment.md).
 
 ```bash
-direnv allow  # Nix only; skip if you installed just + sops + age manually
+direnv allow  # optional Nix shell; skip if you installed the tools manually
 
 # 1. Install the shared age private key (sent once via an existing secure channel)
 mkdir -p ~/.config/sops/age

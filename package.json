@@ -35,7 +35,7 @@
     "@aws-sdk/s3-request-presigner": "^3.1163.0",
     "@internationalized/date": "^3.12.4",
     "@prisma/adapter-pg": "^7.10.0",
-    "@prisma/client": "^7.10.0",
+    "@prisma/client": "^7.10.1",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.1",
     "clsx": "^2.1.1",
